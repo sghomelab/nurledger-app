@@ -1,6 +1,9 @@
 # Cashier PIN on Sensitive Actions — Design (issue #33, CASHIER-AUTH §6)
 
-**Status:** DESIGN APPROVED (PR #34 merged) — implementation in progress.
+**Status:** DESIGN APPROVED (PR #34 merged) — implemented in PR #39
+(tsc 0 · jest 47/47 · AVD-verified: blocked / own-PIN accept / owner-PIN
+reject / `pin_confirm` audit row / owner direct / switch-OFF legacy /
+ms+fil render).
 **Open items:** O1 ✅ **ON** by default · O2 ✅ default (block) · O3 ✅ **+
 discounts** · O4 ✅ default (managers exempt) — all answered by Mas
 2026-12-01.
