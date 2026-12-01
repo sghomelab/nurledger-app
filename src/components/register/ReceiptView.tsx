@@ -21,6 +21,8 @@ interface Props {
   onEmail?: () => void;
   /** Optional: share the receipt as a PDF via the system share sheet (issue #30). */
   onShare?: () => void;
+  /** Optional: print the receipt via the system print dialog (issue #27). */
+  onPrint?: () => void;
   onDone: () => void;
 }
 
@@ -31,7 +33,7 @@ interface Props {
  * (FR-108), weighed lines show grams (FR-103), QR payments carry their
  * reference (FR-601).
  */
-export function ReceiptView({ receipt, currency, changeMinor, outletName, cashierName, locale, width, onEmail, onShare, onDone }: Props) {
+export function ReceiptView({ receipt, currency, changeMinor, outletName, cashierName, locale, width, onEmail, onShare, onPrint, onDone }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const { t } = useT();
@@ -65,9 +67,15 @@ export function ReceiptView({ receipt, currency, changeMinor, outletName, cashie
         <Text style={styles.paper}>{text}</Text>
       </ScrollView>
 
-      {/* Secondary actions (Share — issue #30, Email — issue #19): side by
-          side when both offered, full width when only one is. */}
+      {/* Secondary actions (Print — issue #27, Share — issue #30, Email —
+          issue #19): side by side when offered, full width when only one is. */}
       <View style={styles.actionsRow}>
+        {onPrint && (
+          <Pressable style={styles.emailBtn} onPress={onPrint}>
+            <Ionicons name="print-outline" size={18} color={colors.primary} />
+            <Text style={styles.emailText}>{t('receipt.print')}</Text>
+          </Pressable>
+        )}
         {onShare && (
           <Pressable style={styles.emailBtn} onPress={onShare}>
             <Ionicons name="share-social-outline" size={18} color={colors.primary} />

@@ -71,6 +71,7 @@ export default function SellTab() {
   const [changeMinor, setChangeMinor] = useState(0);
   /** Issue #30: share-in-flight guard (PDF render + share sheet). */
   const [sharing, setSharing] = useState(false);
+  const [printing, setPrinting] = useState(false);
   const [prompt, setPrompt] = useState<PromptState | null>(null);
   const [gate, setGate] = useState<{ action: GateAction; onOk: () => void } | null>(null);
   /** M5 (FR-103): weighed-item weight prompt (pre-filled from the scale barcode). */
@@ -315,6 +316,28 @@ export default function SellTab() {
       setSharing(false);
     }
   }, [receipt, sharing, cart.outlet, users, currency, changeMinor, receiptWidth, t]);
+
+  /** Issue #27: print the receipt via the system print dialog (same HTML
+   *  rendering as the on-screen view and the PDF share — what the customer
+   *  sees is exactly what gets printed). */
+  const printReceipt = useCallback(async () => {
+    if (!receipt || printing) return;
+    setPrinting(true);
+    try {
+      const data = receiptDataFrom(receipt, {
+        outletName: cart.outlet?.name ?? 'NURLEDGER',
+        cashierName: users?.find((u) => u.id === receipt.sale.cashierId)?.name ?? null,
+        locale: cart.outlet?.locale ?? null,
+        currency,
+        changeMinor,
+      });
+      await Print.printAsync({ html: renderReceiptHtml(layoutReceipt(data, receiptWidth)) });
+    } catch (e) {
+      Alert.alert(t('receipt.printFailed'), e instanceof Error ? e.message : String(e));
+    } finally {
+      setPrinting(false);
+    }
+  }, [receipt, printing, cart.outlet, users, currency, changeMinor, receiptWidth, t]);
 
   const promptLine =
     prompt !== null && (prompt.kind === 'price' || prompt.kind === 'discount')
@@ -576,6 +599,7 @@ export default function SellTab() {
             cashierName={users?.find((u) => u.id === receipt.sale.cashierId)?.name ?? null}
             locale={cart.outlet?.locale ?? null}
             width={receiptWidth}
+            onPrint={() => void printReceipt()}
             onEmail={() => setEmailReceipt(receipt)}
             onShare={() => void shareReceipt()}
             onDone={() => setReceipt(null)}
