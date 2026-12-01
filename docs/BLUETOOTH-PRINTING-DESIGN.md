@@ -108,7 +108,11 @@ acceptable.)
   only if needed.*
 - **O3 — iOS limitation:** ship Android-only raw BT with the iOS limitation
   documented (default) · wait for a cross-platform solution? *Default: yes,
-  Android-first.*
+  Android-first.* Elaborated 2026-12-01 (Mas asked for specifics → user
+  guide FAQ entry added) — see §6 iOS specifics below; the open call is
+  whether to spend an M2 research spike on a **BLE transport** for iOS,
+  conditional on Carol's JP-58H exposing a BLE mode (verify by connecting
+  it with the official GOOJPRT iOS app).
 - **O4 — Release slot:** 1.3.0 (default) — alongside onboarding and the
   refund-path work? *Default: 1.3.0.*
 
@@ -136,3 +140,46 @@ acceptable.)
    picker. USB-OTG fallback spot-check optional (printer has a USB port).
 3. **Docs:** guide printing section + FAQ updated (MD + website mirrored,
    worker re-embed byte-identical); #25/#36 replied with the shipped path.
+
+## 7. iOS specifics — what is actually possible (research, 2026-12-01)
+
+Mas asked what "cannot print from iOS without its vendor app" means, and
+asked for concrete instructions for the user guide/FAQ. Answer, verified
+against multiple independent sources (vendor SDK docs, iOS thermal-printer
+plugins, MobiWeb bridge, tauri-plugin-thermal-printer, printzen guide):
+
+**Why the JP-58H cannot print from an iOS app:** iOS exposes **no API for
+Bluetooth Classic SPP/RFCOMM** to third-party apps. Classic-profile access
+requires an **MFi-certified accessory** (Apple-licensed chip + the
+ExternalAccessory framework) — the Goojprt JP-58H is not MFi. This is an OS
+restriction, not an app bug: the socket simply does not exist to open. (USB
+is equally blocked: iOS only accepts AirPrint-capable printers over a
+Lightning/USB-C adapter, and this printer is not AirPrint.)
+
+**The three transports an iOS app CAN use with a generic thermal printer:**
+
+| Transport | Works with JP-58H? | Notes |
+|---|---|---|
+| **BLE (CoreBluetooth)** | **Unknown — depends on the unit** | Many cheap 58mm printers are dual mode (Classic + BLE). If this unit exposes a BLE service, any iOS app can write ESC/POS bytes to it — no pairing in Settings, the app scans and connects directly. |
+| **WiFi (raw TCP 9100 / AirPrint)** | No | JP-58H is Bluetooth + USB only. |
+| **Bluetooth Classic SPP** | No (iOS) · Yes (Android) | MFi-only on iOS. |
+
+**Why "vendor app" works:** vendor/companion iOS apps (GOOJPRT, CaysnPrinter)
+talk to the printer over **BLE** (or an MFi chip on pricier models) instead of
+SPP — that is the only channel they get. **Verification step for Carol:**
+install the official GOOJPRT iOS app and connect the printer. If it connects
+and prints → the unit has a BLE mode → a future NurLedger iOS BLE transport is
+feasible (conditional M2 research item). If it does not → iOS can never print
+to this printer, full stop.
+
+**Instructions for the user guide/FAQ (added to `docs/USER-GUIDE.md`):**
+1. **Android (recommended for Bluetooth printing):** pair the printer in the
+   phone's Bluetooth settings (PIN `0000`) → select it in NurLedger's printer
+   picker (M1) → Print.
+2. **iPhone/iPad today:** the Print button opens the iOS system dialog, which
+   lists **AirPrint (WiFi) printers only** — a Bluetooth-only printer never
+   appears there. Workaround that works now: **Share receipt** → PDF → print
+   the PDF from anything that opens it (or hand it to the printer's vendor
+   app).
+3. **Future iOS support** hinges on the BLE-mode check above; documented as
+   roadmap in the guide, not as a shipped feature.
