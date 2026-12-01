@@ -16,7 +16,7 @@
  */
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Alert, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Linking, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
@@ -35,8 +35,10 @@ import {
 import { setUserPin } from '../../repositories/userRepository';
 import {
   AUTO_LOCK_CHOICES,
+  getCashierPinOnGates,
   getAutoLockMinutes,
   setAutoLockMinutes,
+  setCashierPinOnGates,
   type AutoLockMinutes,
 } from '../../repositories/uiSettingsRepository';
 import { useT } from '../../hooks/useT';
@@ -73,6 +75,8 @@ export function SecuritySettings({ owner, users, onUsersChanged }: Props) {
   const [storePinSet, setStorePinSet] = useState(false);
   const [autoLock, setAutoLock] = useState<AutoLockMinutes>(5);
   const [autoLockPicker, setAutoLockPicker] = useState(false);
+  /** §6 store switch (design D1, default ON per Mas's O1). */
+  const [cashierPinGate, setCashierPinGate] = useState(true);
   const [pinForm, setPinForm] = useState<PinFormState | null>(null);
   const [pinFormErr, setPinFormErr] = useState<string | null>(null);
   const [pinFormBusy, setPinFormBusy] = useState(false);
@@ -92,7 +96,13 @@ export function SecuritySettings({ owner, users, onUsersChanged }: Props) {
   useEffect(() => {
     void hasStorePin().then(setStorePinSet);
     void getAutoLockMinutes().then(setAutoLock);
+    void getCashierPinOnGates().then(setCashierPinGate);
   }, []);
+
+  const toggleCashierPinGate = (on: boolean) => {
+    setCashierPinGate(on);
+    void setCashierPinOnGates(on);
+  };
 
   const onAutoLockPick = (v: AutoLockMinutes) => {
     setAutoLock(v);
@@ -253,6 +263,19 @@ export function SecuritySettings({ owner, users, onUsersChanged }: Props) {
               <Text style={styles.chipText}>{autoLockLabel(autoLock)}</Text>
               <Text style={styles.chevron}>⌄</Text>
             </Pressable>
+          }
+        />
+
+        {/* §6 (issue #33): the store switch — personal PIN on gated actions */}
+        <Row
+          label={t('settings.cashierPinGate')}
+          note={t('settings.cashierPinGateNote')}
+          action={
+            <Switch
+              value={cashierPinGate}
+              onValueChange={toggleCashierPinGate}
+              trackColor={{ true: colors.positive, false: colors.slate200 }}
+            />
           }
         />
 

@@ -17,6 +17,9 @@ interface Props {
   users: AppUser[];
   /** Only unlockers of at least this rank count (0 = any owner/manager). */
   minRank?: number;
+  /** §6 personal-PIN mode: only THIS user's PIN may unlock (their own hash).
+   *  Owner/manager PINs are rejected by construction. */
+  ownPin?: AppUser | null;
   /** Fired when a PIN matches an owner/manager user (single-action, session-scoped). */
   onSuccess: (unlocker: AppUser) => void;
   onCancel: () => void;
@@ -45,7 +48,7 @@ const GATE_KEYS: Record<GateAction, MsgKey> = {
  * Numeral keypad (not a TextInput) — PIN entry is short, and the keypad keeps
  * the kiosk pattern (no IME to fight, no autocorrect surprises).
  */
-export function PinPrompt({ visible, action, users, minRank = 0, onSuccess, onCancel }: Props) {
+export function PinPrompt({ visible, action, users, minRank = 0, ownPin = null, onSuccess, onCancel }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const { t } = useT();
@@ -53,8 +56,13 @@ export function PinPrompt({ visible, action, users, minRank = 0, onSuccess, onCa
   const [error, setError] = useState<string | null>(null);
 
   const unlockers = useMemo(
-    () => users.filter((u) => canUnlock(u) && roleRank(u.role) >= minRank),
-    [users, minRank],
+    () =>
+      ownPin
+        ? ownPin.pinHash !== null
+          ? [ownPin]
+          : []
+        : users.filter((u) => canUnlock(u) && roleRank(u.role) >= minRank),
+    [users, minRank, ownPin],
   );
 
   const press = (d: string) => {
@@ -99,7 +107,9 @@ export function PinPrompt({ visible, action, users, minRank = 0, onSuccess, onCa
           <Text style={styles.title}>{t('pin.required', { action: t(GATE_KEYS[action]) })}</Text>
           <Text style={styles.hint}>
             {unlockers.length > 0
-              ? t('pin.hint', { n: PIN_MIN_LENGTH })
+              ? ownPin
+                ? t('pin.hintOwn', { n: PIN_MIN_LENGTH })
+                : t('pin.hint', { n: PIN_MIN_LENGTH })
               : t('pin.noPinSet')}
           </Text>
 

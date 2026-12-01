@@ -147,8 +147,11 @@ const en = {
   // ── PIN prompt (PinPrompt) ────────────────────────────────────────────
   'pin.required': '{action} — PIN required',
   'pin.hint': 'Enter the owner/manager PIN to continue (min {n} digits).',
+  'pin.hintOwn': 'Enter your own PIN to confirm (min {n} digits).',
   'pin.noPinSet': 'No owner/manager has a PIN set yet — add one in Settings.',
   'pin.wrong': 'Wrong PIN — try again',
+  'gate.blockedTitle': 'Your own PIN is needed',
+  'gate.blockedMsg': 'This action needs your own cashier PIN, so it can be logged as yours. Ask an owner or manager — they can set one for you in Settings, or do the action themselves.',
 
   // ── stock adjustment (AdjustStockDialog) ──────────────────────────────
   'adjust.title': 'Adjust stock',
@@ -750,6 +753,8 @@ const en = {
   'settings.security': 'Security',
   'settings.autoLock': 'Auto-lock register',
   'settings.autoLockNote': 'Locks the register after inactivity. A PIN is needed to resume.',
+  'settings.cashierPinGate': 'Cashier PIN on refunds, price overrides & discounts',
+  'settings.cashierPinGateNote': 'When on, a cashier must enter their own PIN to confirm these actions — logged as their own confirmation. Owner and manager are never asked.',
   'settings.autoLockNever': 'Never',
   'settings.autoLockMin': '{n} min',
   'settings.storePin': 'Store PIN',

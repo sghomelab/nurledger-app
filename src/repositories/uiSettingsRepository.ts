@@ -84,3 +84,29 @@ export async function setAutoLockMinutes(mins: AutoLockMinutes): Promise<void> {
     String(mins),
   ]);
 }
+
+// ── §6 cashier personal-PIN gate (issue #33 design D1) ───────────────────────
+
+/**
+ * Store switch: when ON, a cashier must enter their OWN PIN to confirm a
+ * refund / price override / discount. Default **ON** (Mas's O1 answer,
+ * 2026-12-01 — he chose ON-by-default over the design's OFF default).
+ * Stored '1' | '0'; unknown/absent → ON.
+ */
+const CASHIER_PIN_ON_GATES_KEY = 'ui.cashier_pin_on_gates';
+
+export async function getCashierPinOnGates(): Promise<boolean> {
+  const db = await getDb();
+  const row = await db.getFirstAsync<{ value: string }>(
+    `SELECT value FROM settings WHERE key = '${CASHIER_PIN_ON_GATES_KEY}'`,
+  );
+  return row ? row.value === '1' : true;
+}
+
+export async function setCashierPinOnGates(on: boolean): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [
+    CASHIER_PIN_ON_GATES_KEY,
+    on ? '1' : '0',
+  ]);
+}

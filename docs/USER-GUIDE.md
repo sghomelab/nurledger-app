@@ -298,7 +298,8 @@ applies to every tab below it. The tab is split into four sections:
 3. **Close the shift** — enter the **counted cash**. The app compares it with
    the expected cash (float + cash sales − cash out + refunds given in cash)
    and shows **exact / over / short**. When a **cashier** is at the register,
-   both the X-report and closing the shift ask for the manager/owner PIN.
+   closing the shift asks for the manager/owner PIN (the X-report snapshot
+   needs no PIN — it is read-only).
 4. The **Shift Close report** (the Z-report) is generated and saved with the
    shift: sales by payment method, cash movements, **refunds**, and the
    variance. The register locks again.
@@ -530,6 +531,37 @@ updated stock, products, categories and sales. If two tablets sell the same item
 them correctly — **no sale is counted twice**, and stock stays accurate. A refund made on
 one device appears on the other after it syncs.
 
+## Roles: what owners and cashiers can do
+
+Every register action falls into one of three buckets: **everyone can do it**,
+**needs the manager/owner PIN** (the classic unlock), or — for refunds, price
+overrides and discounts when the store switch is on — **needs the cashier's
+own PIN**.
+
+| Action | Owner | Manager | Cashier |
+|---|---|---|---|
+| Sell, edit order, open shift, X-report, cash in/out | ✓ | ✓ | ✓ |
+| Discount | ✓ | ✓ | manager/owner PIN — **or own PIN when the switch is on** |
+| Price override | ✓ | ✓ | manager/owner PIN — **or own PIN when the switch is on** |
+| Refund / void | ✓ | ✓ | manager/owner PIN — **or own PIN when the switch is on** |
+| Stock adjust, apply stocktake | ✓ | ✓ | manager/owner PIN |
+| Close shift (Z-report) | ✓ | ✓ | manager/owner PIN |
+| Store settings (incl. the switch below) | ✓ | PIN (owner-level) | — |
+| Store PIN (set / reset / recovery code) | ✓ | — | — |
+| Add user / change a PIN | ✓ | add: PIN (owner-level); change: owner PIN only | — |
+| Reset all data (danger zone) | ✓ | PIN (owner-level) | — |
+
+**The store switch — "Cashier PIN on refunds, price overrides & discounts"**
+(Settings → Security, owner only, **on by default**):
+
+- **When on:** a cashier confirming a refund, price override or discount must
+  enter **their own PIN** — an owner or manager PIN is rejected on that
+  prompt, and the confirmation is written to the audit log as *that person's
+  own confirmation*. A cashier with **no PIN** is blocked ("ask an owner or
+  manager"). Owners and managers are never asked — they act directly.
+- **When off:** classic behavior — the cashier is asked for a manager/owner
+  PIN, exactly like earlier versions.
+
 ## Adding cashiers and managing PINs
 Staff **don't need a Supabase account.** You (the owner) manage them on the **Shift** tab:
 1. Tap **Switch** (or **Add user**) next to the name at the top of the Shift tab.
@@ -539,7 +571,7 @@ Staff **don't need a Supabase account.** You (the owner) manage them on the **Sh
 **Who needs a PIN for what**
 - Switching to a **Manager** or **Owner**, or **adding** a Manager or Owner, asks for an owner/manager PIN of at least that level. A cashier cannot make themselves an owner. (An owner can switch to anyone and add anyone without being asked.)
 - **Change PIN…** (in the Switch list) asks for an owner/manager PIN every time, then lets you set a new 4–8 digit PIN for the person you pick. Only an owner PIN can change the owner's PIN.
-- Discounts, price overrides, refunds, stocktakes, closing a shift and settings ask for the manager/owner PIN when a cashier is at the register.
+- Discounts, price overrides, refunds, stocktakes, closing a shift and settings ask for the manager/owner PIN when a cashier is at the register. **Exception:** refunds, price overrides and discounts instead ask for the **cashier's own PIN** when the store switch *"Cashier PIN on refunds, price overrides & discounts"* is on (Settings → Security, on by default — see [Roles](#roles-what-owners-and-cashiers-can-do)).
 
 **If the owner PIN is lost:** the Store PIN can be reset with its **one-time
 recovery code** — tap **Forgot the Store PIN?** (lock screen or Settings →
@@ -705,7 +737,10 @@ reason, and cashiers are asked for the manager/owner PIN.
 You (the owner) hold the **Store PIN** — the shop's master PIN — and you can
 give managers, and if you want **cashiers**, their own 4–8 digit PINs. When a
 cashier is at the register, the manager/owner PIN gates discounts, price
-overrides, refunds, stocktakes, closing shifts and settings. PINs also unlock
+overrides, refunds, stocktakes, closing shifts and settings — except that
+refunds, price overrides and discounts instead ask for the **cashier's own
+PIN** when the store switch in Settings → Security is on (it's on by
+default; see [Roles](#roles-what-owners-and-cashiers-can-do)). PINs also unlock
 the register after it auto-locks (see *The register lock and forgotten PINs*).
 
 ### What happens when the register locks itself?

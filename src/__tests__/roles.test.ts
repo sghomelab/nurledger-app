@@ -2,7 +2,7 @@
  * Role gate matrix (FR-500): who can act directly, who can unlock with a PIN.
  */
 
-import { canUnlock, GATE_ACTION_LABELS, roleCanAct, roleRank, type GateAction } from '../lib/roles';
+import { canUnlock, GATE_ACTION_LABELS, gateDecision, PERSONAL_PIN_ACTIONS, roleCanAct, roleRank, type GateAction } from '../lib/roles';
 import type { AppUser } from '../types';
 
 function user(role: AppUser['role'], pinHash: string | null = null): AppUser {
@@ -88,5 +88,59 @@ describe('PIN hardening: switching up / adding / changing PIN', () => {
     expect(changePinRankNeeded(cashier)).toBe(1);
     expect(changePinRankNeeded(manager)).toBe(1);
     expect(changePinRankNeeded(owner)).toBe(2);
+  });
+});
+
+describe('gateDecision (§6 personal-PIN switch, design CASHIER-PIN-GATE D3)', () => {
+  const SCOPE: GateAction[] = ['refund', 'price_override', 'discount'];
+  const NON_SCOPE: GateAction[] = [
+    'stock_adjust',
+    'close_shift',
+    'store_settings',
+    'stocktake_apply',
+    'switch_user',
+    'add_user',
+    'change_pin',
+  ];
+
+  it('covers exactly refund, price_override and discount (Mas O3 answer)', () => {
+    expect([...PERSONAL_PIN_ACTIONS].sort()).toEqual(['discount', 'price_override', 'refund']);
+    for (const action of PERSONAL_PIN_ACTIONS) expect(SCOPE).toContain(action);
+  });
+
+  it('owner and manager are always direct — switch on/off, PIN or not (O4)', () => {
+    for (const on of [true, false]) {
+      for (const has of [true, false]) {
+        expect(gateDecision('owner', 'refund', on, has)).toBe('direct');
+        expect(gateDecision('owner', 'discount', on, has)).toBe('direct');
+        expect(gateDecision('manager', 'price_override', on, has)).toBe('direct');
+      }
+    }
+  });
+
+  it('switch OFF → cashier gets the legacy owner/manager unlock (1.2.0 byte-identical)', () => {
+    for (const action of SCOPE) {
+      expect(gateDecision('cashier', action, false, true)).toBe('unlock');
+      expect(gateDecision('cashier', action, false, false)).toBe('unlock');
+    }
+  });
+
+  it('switch ON + scope + cashier WITH a PIN → own PIN only', () => {
+    for (const action of SCOPE) {
+      expect(gateDecision('cashier', action, true, true)).toBe('own_pin');
+    }
+  });
+
+  it('switch ON + scope + cashier WITHOUT a PIN → blocked (O2)', () => {
+    for (const action of SCOPE) {
+      expect(gateDecision('cashier', action, true, false)).toBe('blocked');
+    }
+  });
+
+  it('switch ON never changes non-scope actions (still owner/manager unlock)', () => {
+    for (const action of NON_SCOPE) {
+      expect(gateDecision('cashier', action, true, true)).toBe('unlock');
+      expect(gateDecision('cashier', action, true, false)).toBe('unlock');
+    }
   });
 });

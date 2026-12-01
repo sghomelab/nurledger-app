@@ -10,7 +10,7 @@ import { getProduct, deactivateProduct, updateProduct } from '../../src/reposito
 import { getSupplier } from '../../src/repositories/supplierRepository';
 import { batchesWithQty, costLayersOf, ledgerHistory } from '../../src/repositories/stockRepository';
 import { analyzeMargin, reorderSuggestion, daysUntil, expiryUrgency, type MarginAnalysis } from '../../src/lib/stock';
-import { roleCanAct } from '../../src/lib/roles';
+import { useGate } from '../../src/hooks/useGate';
 import { marginPct, formatMoney } from '../../src/lib/money';
 import { StatusChip } from '../../src/components/Chip';
 import { NumberText } from '../../src/components/NumberText';
@@ -57,8 +57,9 @@ export default function ProductDetailScreen() {
   const [margin, setMargin] = useState<MarginAnalysis | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [adjusting, setAdjusting] = useState(false);
-  const [gateVisible, setGateVisible] = useState(false);
   const { active, users } = useUsers();
+  /** §6 + FR-105: shared gate state machine (own-PIN when the switch is ON). */
+  const { gate, require: requireGate, onGateOk, onCancelGate } = useGate(active);
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -117,13 +118,9 @@ export default function ProductDetailScreen() {
   };
 
   const requestSuggestedPrice = () => {
-    // Gated for cashiers (owner/manager apply directly) — same pattern as
-    // stock_adjust / refund gates.
-    if (active && roleCanAct(active.role, 'price_override')) {
-      void applySuggestedPrice();
-      return;
-    }
-    setGateVisible(true);
+    // Gated for cashiers (owner/manager apply directly) — §6: own-PIN when
+    // the store switch is ON, legacy owner/manager unlock when OFF.
+    requireGate('price_override', () => void applySuggestedPrice());
   };
 
   if (loaded && !product) {
@@ -292,16 +289,14 @@ export default function ProductDetailScreen() {
         />
       )}
 
-      {gateVisible && (
+      {gate && (
         <PinPrompt
           visible
-          action="price_override"
+          action={gate.action}
           users={users ?? []}
-          onSuccess={() => {
-            setGateVisible(false);
-            void applySuggestedPrice();
-          }}
-          onCancel={() => setGateVisible(false)}
+          ownPin={gate.ownPin}
+          onSuccess={onGateOk}
+          onCancel={onCancelGate}
         />
       )}
     </ScrollView>

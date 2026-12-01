@@ -42,7 +42,8 @@ export type SecurityEventType =
   | 'pin_set'
   | 'pin_reset'
   | 'recovery_used'
-  | 'integrity_check';
+  | 'integrity_check'
+  | 'pin_confirm'; // §6: cashier confirmed a gated action with their OWN PIN
 
 export interface SecurityEventInput {
   /** The identity the event is attributed to (never null for actor events;

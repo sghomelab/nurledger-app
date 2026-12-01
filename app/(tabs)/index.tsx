@@ -25,7 +25,7 @@ import { NumberText } from '../../src/components/NumberText';
 import { formatMoney } from '../../src/lib/money';
 import { layoutReceipt, receiptDataFrom, renderReceiptHtml } from '../../src/lib/receipt';
 import { formatWeight, linePriceForWeight, parseWeightToG } from '../../src/lib/weighed';
-import { roleCanAct, type GateAction } from '../../src/lib/roles';
+import { useGate } from '../../src/hooks/useGate';
 import { getDeviceId } from '../../src/repositories/shiftRepository';
 import { appendSecurityEvent } from '../../src/repositories/securityRepository';
 import { authenticateRegister, touch } from '../../src/hooks/useSecurity';
@@ -73,7 +73,8 @@ export default function SellTab() {
   const [sharing, setSharing] = useState(false);
   const [printing, setPrinting] = useState(false);
   const [prompt, setPrompt] = useState<PromptState | null>(null);
-  const [gate, setGate] = useState<{ action: GateAction; onOk: () => void } | null>(null);
+  /** PIN gate (FR-500 + §6): shared state machine — see useGate. */
+  const { gate, require: requireGate, onGateOk, onCancelGate } = useGate(active);
   /** M5 (FR-103): weighed-item weight prompt (pre-filled from the scale barcode). */
   const [weigh, setWeigh] = useState<{ product: ProductWithStock; text: string } | null>(null);
   /** Camera barcode scanner (issues #10/#11/#12). */
@@ -139,26 +140,10 @@ export default function SellTab() {
   }, [sync.connected, sync.enabled, sync.syncing, sync.pending, sync.quarantined, sync.lastError, sync.lastSyncedAt, t]);
 
   /**
-   * PIN gate (FR-500 / DEV-003): run `job` directly when the active user's role
-   * permits the action; otherwise prompt for an owner/manager unlock PIN.
+   * PIN gate (FR-500 / DEV-003 + §6): `requireGate` decides direct vs
+   * owner/manager unlock vs own-PIN vs blocked (useGate — one place).
    * Single-action — the unlock never persists.
    */
-  const requireGate = useCallback(
-    (action: GateAction, job: () => void) => {
-      if (active && roleCanAct(active.role, action)) {
-        job();
-        return;
-      }
-      setGate({ action, onOk: job });
-    },
-    [active],
-  );
-
-  const onGateOk = useCallback(() => {
-    const g = gate;
-    setGate(null);
-    g?.onOk();
-  }, [gate]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -700,14 +685,15 @@ export default function SellTab() {
         />
       )}
 
-      {/* PIN gate (FR-500) — discount / price override for cashiers */}
+      {/* PIN gate (FR-500 + §6) — discount / price override for cashiers */}
       {gate && (
         <PinPrompt
           visible
           action={gate.action}
           users={users ?? []}
+          ownPin={gate.ownPin}
           onSuccess={onGateOk}
-          onCancel={() => setGate(null)}
+          onCancel={onCancelGate}
         />
       )}
 
