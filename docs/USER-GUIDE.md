@@ -653,6 +653,7 @@ Need help? See the [NurLedger support page](https://nurlogic.ai/support) or emai
 | "Schema still not detected" / "Still on schema vN" after running the SQL | Make sure the SQL Editor query **finished without errors** (a red error means it stopped early), then check again in the app. |
 | A weighed item shows the wrong weight | Re-check the scale's barcode format matches your locale's scale (Settings → the store's locale drives the barcode parser). You can always edit the weight before adding it to the order. |
 | Printed labels don't scan | Make sure you printed at 100% scale (no "fit to page"). Regenerate and print again; the barcodes are standard UPC-A/Code 39 and scan with any scanner. |
+| My Bluetooth thermal receipt printer doesn't appear when I tap Print | Expected today — the system print dialog only lists WiFi/AirPrint printers (iPhone), or WiFi printers and printers with a vendor Print Service app installed (Android). A small Bluetooth-only thermal printer has none of those. Use **Share receipt → PDF** and print the PDF instead. Direct Bluetooth printing is on the roadmap (Android first; iOS blocks this printer class entirely). |
 | The register is locked and I don't know anyone's PIN | Unlocking works with **any** PIN — the locked user's, a coworker's, or the **Store PIN**. If the Store PIN is forgotten too, tap **Forgot the Store PIN?** and enter the **one-time recovery code** from when it was set. If the code is also lost, **Settings → Reset all data** is the only way (sync to the cloud first if you can). |
 
 ## FAQ
@@ -682,6 +683,18 @@ printed or saved as PDF. You can also **email the receipt to the customer**
 (the **Share** button on the Payment Successful screen — WhatsApp, Telegram,
 Messages, or save it to print later). (Connecting a physical printer
 directly is on the roadmap.)
+
+### Can I print to a Bluetooth thermal receipt printer?
+Not directly yet — direct printer connection is on the roadmap, **Android
+first**. Today the **Print** button opens your device's system print dialog,
+which lists **WiFi / AirPrint printers** — a small Bluetooth-only thermal
+receipt printer (the 58 mm "mini" POS printers) will **not** appear there.
+What works today: **Share receipt → PDF**, then print that PDF from anything
+that can open it. On iPhone there's an extra wall: iOS does not allow apps
+to talk to Bluetooth Classic printers unless they are Apple MFi-certified
+(cheap thermal printers aren't), so Bluetooth thermal printing will be
+**Android-only** — on iPhone you print via WiFi/AirPrint or the PDF
+workaround.
 
 ### How do refunds work?
 Open **Insights → History**, tap the sale, and tap **Refund** to refund the whole
