@@ -1,6 +1,6 @@
 import { Tabs, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { fonts, spacing, touchTarget, type Palette } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { useMemo } from 'react';
@@ -42,16 +42,30 @@ export default function TabLayout() {
           tabBarIcon: ({ color, size }) => <Ionicons name="cart" size={size} color={color as string} />,
           // Global settings entry point (issue #6): without it, Store settings
           // was reachable only via the Shift tab's "Change" button.
+          // Refund short path (issue #20, O1 = both entries): one tap from the
+          // register to the recent-sales picker. No gate here — the existing
+          // refund gate fires one screen later at /refund/[saleId] (D5).
           headerRight: () => (
-            <Pressable
-              onPress={() => router.push('/settings')}
-              hitSlop={12}
-              style={styles.headerBtn}
-              accessibilityRole="button"
-              accessibilityLabel={t('nav.settings')}
-            >
-              <Ionicons name="settings-outline" size={22} color={colors.slate700} />
-            </Pressable>
+            <View style={styles.headerBtns}>
+              <Pressable
+                onPress={() => router.push('/refund-picker')}
+                hitSlop={12}
+                style={styles.headerBtn}
+                accessibilityRole="button"
+                accessibilityLabel={t('refund.pickerTitle')}
+              >
+                <Ionicons name="arrow-undo-outline" size={22} color={colors.slate700} />
+              </Pressable>
+              <Pressable
+                onPress={() => router.push('/settings')}
+                hitSlop={12}
+                style={styles.headerBtn}
+                accessibilityRole="button"
+                accessibilityLabel={t('nav.settings')}
+              >
+                <Ionicons name="settings-outline" size={22} color={colors.slate700} />
+              </Pressable>
+            </View>
           ),
         }}
       />
@@ -92,6 +106,7 @@ export default function TabLayout() {
 function makeStyles(colors: Palette) {
   return StyleSheet.create({
 
+    headerBtns: { flexDirection: 'row', alignItems: 'center' },
     headerBtn: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
 
   });

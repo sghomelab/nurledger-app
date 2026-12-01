@@ -312,22 +312,13 @@ export interface SalesHistoryEntry {
 }
 
 /**
- * FR-401: sales history. `search` matches cashier name, product name, or sale
- * id (case-insensitive); scoped to `created_at >= fromMs`. Capped at `limit`.
+ * The shared row projection for sales-history-shaped lists (FR-401 + the
+ * refund picker, issue #20). ONE source of truth — CR-09's lesson: a column
+ * added to one list but not the other is exactly how the qty_g bug happened.
+ * `uuid` feeds the picker's receipt-number rows; getSalesHistory simply
+ * doesn't map it.
  */
-export async function getSalesHistory(
-  fromMs: number,
-  search: string,
-  limit = 200,
-): Promise<SalesHistoryEntry[]> {
-  const db = await getDb();
-  const like = `%${search.trim()}%`;
-  const rows = await db.getAllAsync<{
-    id: string; created_at: number; cashier_name: string | null; products: string | null;
-    methods: string | null; items: number; units: number;
-    subtotal_minor: number; discount_minor: number; tax_minor: number; total_minor: number;
-  }>(
-    `SELECT s.id, s.created_at, u.name AS cashier_name,
+const SALES_HISTORY_SELECT = `SELECT s.id, s.uuid, s.created_at, u.name AS cashier_name,
             (SELECT GROUP_CONCAT(p2.name, ' | ') FROM sale_line sl2
              JOIN product p2 ON p2.id = sl2.product_id WHERE sl2.sale_id = s.id) AS products,
             (SELECT GROUP_CONCAT(pm.method, '+') FROM payment pm WHERE pm.sale_id = s.id) AS methods,
@@ -335,18 +326,16 @@ export async function getSalesHistory(
             (SELECT COALESCE(SUM(sl4.qty), 0) FROM sale_line sl4 WHERE sl4.sale_id = s.id) AS units,
             s.subtotal_minor, s.discount_minor, s.tax_minor, s.total_minor
      FROM sale s
-     LEFT JOIN app_user u ON u.id = s.cashier_id
-     WHERE s.status = 'completed' AND s.created_at >= ?
-       AND (? = '' OR u.name LIKE ?
-            OR s.id LIKE ?
-            OR EXISTS (SELECT 1 FROM sale_line sl5
-                       JOIN product p5 ON p5.id = sl5.product_id
-                       WHERE sl5.sale_id = s.id AND p5.name LIKE ?))
-     ORDER BY s.created_at DESC
-     LIMIT ?`,
-    [fromMs, search.trim(), like, like, like, limit],
-  );
-  return rows.map((r) => ({
+     LEFT JOIN app_user u ON u.id = s.cashier_id`;
+
+interface SalesHistoryRow {
+  id: string; uuid: string; created_at: number; cashier_name: string | null;
+  products: string | null; methods: string | null; items: number; units: number;
+  subtotal_minor: number; discount_minor: number; tax_minor: number; total_minor: number;
+}
+
+function mapSalesHistoryRow(r: SalesHistoryRow): SalesHistoryEntry {
+  return {
     id: r.id,
     createdAt: r.created_at,
     cashierName: r.cashier_name,
@@ -358,5 +347,65 @@ export async function getSalesHistory(
     discountMinor: r.discount_minor,
     taxMinor: r.tax_minor,
     totalMinor: r.total_minor,
-  }));
+  };
+}
+
+/**
+ * FR-401: sales history. `search` matches cashier name, product name, or sale
+ * id (case-insensitive); scoped to `created_at >= fromMs`. Capped at `limit`.
+ */
+export async function getSalesHistory(
+  fromMs: number,
+  search: string,
+  limit = 200,
+): Promise<SalesHistoryEntry[]> {
+  const db = await getDb();
+  const like = `%${search.trim()}%`;
+  const rows = await db.getAllAsync<SalesHistoryRow>(
+    `${SALES_HISTORY_SELECT}
+     WHERE s.status = 'completed' AND s.created_at >= ?
+       AND (? = '' OR u.name LIKE ?
+            OR s.id LIKE ?
+            OR EXISTS (SELECT 1 FROM sale_line sl5
+                       JOIN product p5 ON p5.id = sl5.product_id
+                       WHERE sl5.sale_id = s.id AND p5.name LIKE ?))
+     ORDER BY s.created_at DESC
+     LIMIT ?`,
+    [fromMs, search.trim(), like, like, like, limit],
+  );
+  return rows.map(mapSalesHistoryRow);
+}
+
+/** A refund-picker row: the history shape + the uuid (receipt number source). */
+export interface RefundPickerSale extends SalesHistoryEntry {
+  uuid: string;
+}
+
+/**
+ * Issue #20 (refund path D2): the recent-sales picker's list — the current
+ * shift's sales when a shift is open, else today's (O2 default), newest
+ * first, capped. `search` matches the receipt number (the 8-char uuid prefix
+ * shown on receipts), case-insensitively. Read-only; `status='completed'`
+ * like getSalesHistory. No refunds happen here — rows push /sale/[id].
+ */
+export async function getRecentSalesForRefund(
+  scope: { shiftId: string | null; fromMs: number },
+  search: string,
+  limit = 20,
+): Promise<RefundPickerSale[]> {
+  const db = await getDb();
+  const term = search.trim();
+  const like = `%${term.toUpperCase()}%`;
+  const byShift = scope.shiftId !== null;
+  const scopeSql = byShift ? 's.shift_id = ?' : 's.created_at >= ?';
+  const scopeParam: string | number = byShift ? (scope.shiftId as string) : scope.fromMs;
+  const rows = await db.getAllAsync<SalesHistoryRow>(
+    `${SALES_HISTORY_SELECT}
+     WHERE s.status = 'completed' AND ${scopeSql}
+       AND (? = '' OR UPPER(s.uuid) LIKE ?)
+     ORDER BY s.created_at DESC
+     LIMIT ?`,
+    [scopeParam, term, like, limit],
+  );
+  return rows.map((r) => ({ ...mapSalesHistoryRow(r), uuid: r.uuid }));
 }

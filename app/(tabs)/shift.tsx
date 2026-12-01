@@ -420,6 +420,17 @@ export default function ShiftTab() {
               <ActionTile icon="pulse" label={t('shift.xReport')} onPress={() => void doXReport()} tone="neutral" />
               <ActionTile icon="lock-closed" label={t('gate.close_shift')} onPress={requestClose} tone="danger" />
             </View>
+
+            {/* Refund short path (issue #20, O1 = both entries): from the
+                register to the recent-sales picker in one tap. No gate here —
+                it fires one screen later at /refund/[saleId] (design D5). */}
+            <ActionTile
+              icon="arrow-undo"
+              label={t('refund.pickerTitle')}
+              onPress={() => router.push('/refund-picker')}
+              tone="neutral"
+              wide
+            />
           </Card>
 
           {/* Cash movements (FR-201) */}
@@ -654,13 +665,13 @@ function DrawerRow({ label, value, strong }: { label: string; value: string; str
   );
 }
 
-function ActionTile({ icon, label, onPress, tone }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; tone: 'pos' | 'warn' | 'neutral' | 'danger' }) {
+function ActionTile({ icon, label, onPress, tone, wide }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; tone: 'pos' | 'warn' | 'neutral' | 'danger'; wide?: boolean }) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const bg = tone === 'pos' ? colors.positiveSoft : tone === 'warn' ? colors.warningSoft : tone === 'danger' ? colors.dangerSoft : colors.slate100;
   const fg = tone === 'pos' ? colors.positive : tone === 'warn' ? colors.warningText : tone === 'danger' ? colors.danger : colors.slate700;
   return (
-    <Pressable style={[styles.tile, { backgroundColor: bg }]} onPress={onPress}>
+    <Pressable style={[styles.tile, wide && styles.tileWide, { backgroundColor: bg }]} onPress={onPress}>
       <Ionicons name={icon} size={20} color={fg} />
       <Text style={[styles.tileText, { color: fg }]}>{label}</Text>
     </Pressable>
@@ -827,6 +838,7 @@ function makeStyles(colors: Palette) {
     drawerDivider: { height: 1, backgroundColor: colors.slate200, marginVertical: spacing.xs },
     actionGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
     tile: { width: '47%', alignItems: 'center', gap: 4, borderRadius: radius.control, paddingVertical: spacing.md },
+    tileWide: { width: '100%' },
     tileText: { fontFamily: fonts.sansSemiBold, fontSize: typography.caption },
     movesCard: { gap: spacing.sm },
     sectionTitle: { fontFamily: fonts.sansSemiBold, fontSize: typography.caption, color: colors.slate700 },
