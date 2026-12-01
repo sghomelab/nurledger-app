@@ -177,6 +177,20 @@ const en = {
   'firstRun.emptySub': 'No products, stock or sales. Add your own items from the Inventory tab.',
   'firstRun.busy': 'Setting up…',
   'firstRun.failed': 'Setup failed. Nothing was changed — please try again.',
+  'onb.s1Title': 'Your shop, on one device',
+  'onb.s1Body':
+    'Selling, stock, shifts and reports in one offline-first app. No internet needed to open, sell or close.',
+  'onb.s2Title': 'Offline first',
+  'onb.s2Body':
+    'Run a full day with no signal. Everything is saved on the device; nothing is sent anywhere unless you turn on sync.',
+  'onb.s3Title': 'Cloud sync is optional',
+  'onb.s3Body':
+    "Your own free Supabase project backs up your data and shares it across devices, when you're ready. Off by default — see the user guide for the 5–10 minute setup.",
+  'onb.s4Title': 'Your staff, their own PINs',
+  'onb.s4Body':
+    'Cashiers confirm refunds, discounts and price changes with their own PIN — so the audit log always says who did what. The register also locks itself when you step away.',
+  'onb.next': 'Next',
+  'onb.getStarted': 'Get started',
   'app.bootFailed': 'The app could not start its database.',
   'app.retry': 'Try again',
 
