@@ -72,10 +72,14 @@ export default function InventoryTab() {
         <Ionicons name="chevron-forward" size={16} color={colors.slate400} />
       </Pressable>
 
-      {/* Product data (CSV) entry point (M6, FR-314) */}
+      {/* Product data (CSV) entry point (M6, FR-314) — explicit import/export
+          subtitle so the capability is obvious on the row (issue #3) */}
       <Pressable style={[styles.poRow, { marginTop: spacing.sm }]} onPress={() => router.push('/csv')}>
         <Ionicons name="swap-vertical-outline" size={18} color={colors.primary} />
-        <Text style={styles.poText}>{t('inv.csv')}</Text>
+        <View style={styles.poLabel}>
+          <Text style={styles.poCsvTitle}>{t('inv.csv')}</Text>
+          <Text style={styles.poSub}>{t('inv.csvSub')}</Text>
+        </View>
         <Ionicons name="chevron-forward" size={16} color={colors.slate400} />
       </Pressable>
 
@@ -183,6 +187,9 @@ function makeStyles(colors: Palette) {
       paddingHorizontal: spacing.md, paddingVertical: 12,
     },
     poText: { flex: 1, fontFamily: fonts.sansSemiBold, fontSize: 14, color: colors.primary },
+    poLabel: { flex: 1, gap: 1 },
+    poCsvTitle: { fontFamily: fonts.sansSemiBold, fontSize: 14, color: colors.primary },
+    poSub: { fontFamily: fonts.sans, fontSize: 12, color: colors.slate500 },
     searchRow: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
     searchBox: {
       flexDirection: 'row',
