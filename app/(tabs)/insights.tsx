@@ -1,8 +1,8 @@
 import { useT } from '../../src/hooks/useT';
 import type { MsgKey } from '../../src/i18n';
 import { wideColumn } from '../../src/lib/layout';
-import { useCallback, useMemo, useState } from 'react';
-import { useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Card } from '../../src/components/Screen';
@@ -70,7 +70,21 @@ export default function InsightsTab() {
   const { t } = useT();
   const { outlet } = useOutlet();
   const [period, setPeriodState] = useState<PeriodKey>('today');
-  const [tab, setTab] = useState<InsightsTabId>('overview');
+  // Issue #16 — easy access to transaction history: the Sell header deep-links
+  // here with `?tab=history`. Validated against the known tab ids so a junk
+  // param can't break the screen; initialized lazily so there is no one-frame
+  // Overview flash, and re-applied on param change (the tab screen stays
+  // mounted across navigations, so useState's initial value alone isn't enough).
+  const { tab: tabParam, n: navNonce } = useLocalSearchParams<{ tab?: string; n?: string }>();
+  const validTab = (v: string | undefined): v is InsightsTabId =>
+    !!v && (TABS as Array<{ id: string }>).some((tb) => tb.id === v);
+  const [tab, setTab] = useState<InsightsTabId>(() => (validTab(tabParam) ? (tabParam as InsightsTabId) : 'overview'));
+  useEffect(() => {
+    if (validTab(tabParam)) setTab(tabParam as InsightsTabId);
+    // `navNonce` (issue #16): changes on every header tap, so the selection
+    // re-applies even when `tab` is already 'history' from an earlier visit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tabParam, navNonce]);
   const ins = useInsights(period);
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
