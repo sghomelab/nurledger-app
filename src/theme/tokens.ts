@@ -58,6 +58,48 @@ export const colorsDark: Palette = {
 
 export type ColorName = keyof typeof colors;
 
+// ── Accent colors (issue #22) ────────────────────────────────────────────────
+/**
+ * User-selectable accent for `primary`/`primarySoft` (Settings → Theme).
+ * The semantic colors (positive/warning/danger) never change — an accent
+ * that collided with them (emerald≈positive, amber≈warning, rose≈danger)
+ * would make a primary button look like a status message, so the set is
+ * limited to hues with no semantic twin: indigo (default), blue, violet, sky.
+ * Values are Tailwind 600/50 (light) and 400/950 (dark) — the same shades
+ * the base palettes use.
+ */
+export type AccentId = 'indigo' | 'blue' | 'violet' | 'sky';
+
+export const ACCENTS: Record<AccentId, { light: { primary: string; primarySoft: string }; dark: { primary: string; primarySoft: string } }> = {
+  indigo: {
+    light: { primary: '#4F46E5', primarySoft: '#EEF2FF' }, // indigo-600 / indigo-50
+    dark: { primary: '#818CF8', primarySoft: '#1E1B4B' }, // indigo-400 / indigo-950
+  },
+  blue: {
+    light: { primary: '#2563EB', primarySoft: '#EFF6FF' }, // blue-600 / blue-50
+    dark: { primary: '#60A5FA', primarySoft: '#172554' }, // blue-400 / blue-950
+  },
+  violet: {
+    light: { primary: '#7C3AED', primarySoft: '#F5F3FF' }, // violet-600 / violet-50
+    dark: { primary: '#A78BFA', primarySoft: '#2E1065' }, // violet-400 / violet-950
+  },
+  sky: {
+    light: { primary: '#0284C7', primarySoft: '#F0F9FF' }, // sky-600 / sky-50
+    dark: { primary: '#38BDF8', primarySoft: '#082F49' }, // sky-400 / sky-950
+  },
+};
+
+/**
+ * Overlay the accent's primary pair onto a palette. Pure — the ThemeProvider
+ * calls this for the active light/dark palette; every other key (semantic
+ * colors, neutrals) is untouched. Unknown ids fall back to indigo so a
+ * corrupted setting can never blank the UI.
+ */
+export function withAccent(base: Palette, accent: string, isDark: boolean): Palette {
+  const scale = (ACCENTS[accent as AccentId] ?? ACCENTS.indigo)[isDark ? 'dark' : 'light'];
+  return { ...base, primary: scale.primary, primarySoft: scale.primarySoft };
+}
+
 /** Font families (registered in app/_layout.tsx via expo-font, one family per weight). */
 export const fonts = {
   sans: 'PlusJakartaSans-Regular',
