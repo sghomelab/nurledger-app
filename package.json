@@ -18,6 +18,7 @@
     "@opentelemetry/api": "^1.10.0",
     "@supabase/supabase-js": "^2.109.0",
     "expo": "^58.0.0",
+    "expo-bluetooth-thermal-printer": "^1.0.1",
     "expo-camera": "~58.0.14",
     "expo-clipboard": "~58.0.4",
     "expo-constants": "~58.0.14",

@@ -7,6 +7,7 @@
  * display formatting goes through `formatMoney`.
  */
 import { formatMoney } from './money';
+import type { ReceiptRow } from './receipt';
 import type { XReport, ZReport } from './shift';
 
 export interface ReportHtmlOptions {
@@ -191,4 +192,90 @@ export function buildReportHtml(
   ${notes}
 </body>
 </html>`;
+}
+
+/**
+ * X/Z report → `ReceiptRow[]` for the Bluetooth thermal path (issue #36,
+ * design O2 default scope: receipts + X/Z). Mirrors `buildReportHtml`
+ * line-for-line — same labels, same order, same money — so the paper and
+ * the PDF cannot drift apart (CR-09 lesson: one content source per list).
+ * The rows feed `renderEscPos` (escpos.ts) exactly like `layoutReceipt` does.
+ */
+export function buildReportRows(
+  report: XReport | ZReport,
+  currency: string,
+  opts: ReportHtmlOptions = {},
+): ReceiptRow[] {
+  const isZ = report.kind === 'Z';
+  const money = (minor: number) => formatMoney(minor, currency);
+  const total = Object.values(report.salesByMethod).reduce((s, v) => s + v, 0);
+
+  const title = opts.title ?? (isZ ? 'Shift Close — Z-Report' : 'Shift Snapshot — X-Report');
+  const L = { ...DEFAULT_LABELS, ...(opts.labels ?? {}) };
+  const varianceLabel = isZ
+    ? { exact: L.varianceExact, over: L.varianceOver, short: L.varianceShort }[report.varianceClass]
+    : '';
+  const endAt = isZ ? report.closedAt : report.generatedAt;
+  const range = isZ ? `${fmtStamp(report.openedAt)} → ${fmtStamp(endAt)}` : fmtStamp(report.openedAt);
+
+  const rule: ReceiptRow = { rule: true };
+  const rows: ReceiptRow[] = [];
+
+  if (opts.outletName) rows.push({ center: opts.outletName });
+  rows.push({ center: title, bold: true });
+  if (opts.hint) rows.push({ center: opts.hint });
+  rows.push({ center: `${report.cashierName ?? L.unknownUser} · ${range}` });
+  rows.push(rule);
+
+  // Sales by payment method
+  rows.push({ left: L.salesByMethod, bold: true });
+  const entries = Object.entries(report.salesByMethod);
+  if (entries.length === 0) rows.push({ left: L.noSales });
+  for (const [method, minor] of entries) {
+    rows.push({ left: methodLabel(method), right: money(minor) });
+  }
+  rows.push({ left: L.totalSales, right: money(total), bold: true });
+  if (isZ) rows.push({ left: L.refunds, right: `−${money(report.refundsMinor)}` });
+  rows.push(rule);
+
+  // Cash drawer
+  rows.push({ left: L.cashDrawer, bold: true });
+  rows.push({ left: L.openingFloat, right: money(report.floatMinor) });
+  rows.push({ left: L.cashSales, right: money(report.cashSaleMinor) });
+
+  if (isZ) {
+    const z = report as ZReport;
+    for (const m of z.cashMoves) {
+      rows.push({ left: `${m.type === 'in' ? '+' : '−'} ${m.reason}`, right: money(m.amountMinor), indent: true });
+    }
+    rows.push({ left: L.expectedCash, right: money(z.expectedMinor), bold: true });
+    rows.push({ left: L.countedCash, right: money(z.countedMinor), bold: true });
+    rows.push({
+      left: `${L.variance} (${varianceLabel})`,
+      right: money(z.varianceMinor),
+      bold: true,
+    });
+    if (z.audit) {
+      rows.push({
+        left: L.auditLog,
+        right: z.audit.ok ? L.auditVerified : L.auditTampered,
+        bold: !z.audit.ok,
+      });
+    }
+  } else {
+    const x = report as XReport;
+    if (x.cashInMinor > 0) rows.push({ left: L.cashIn, right: money(x.cashInMinor) });
+    if (x.cashOutMinor > 0) rows.push({ left: L.cashOut, right: money(x.cashOutMinor) });
+    rows.push({ left: L.expectedCashNow, right: money(x.expectedCashMinor), bold: true });
+  }
+
+  if (isZ && (report as ZReport).notes) {
+    rows.push(rule);
+    rows.push({ left: L.notes, bold: true });
+    for (const line of ((report as ZReport).notes ?? '').split('\n')) {
+      rows.push({ left: line, indent: true });
+    }
+  }
+
+  return rows;
 }

@@ -57,12 +57,13 @@ stock, shifts and reports — all on one device.
   (e.g. GST 9% inclusive, SST 10% inclusive, VAT — or any custom rate) and the payment
   methods are settings you choose for your store. The same app works in Singapore,
   Malaysia, the EU, or anywhere else.
-- **Almost no permissions.** NurLedger asks for nothing unusual — no Bluetooth,
-  no location. The only permission it can request is the **camera**, and only when
-  you actively open the built-in barcode scanner; use a physical scanner or type
-  the code and you never grant it. Printing (receipts, labels, purchase orders)
-  works by generating a file you can print on any device, any printer — or email
-  to the customer.
+- **Almost no permissions.** NurLedger asks for nothing unusual — no location.
+  The only permissions it can request are the **camera** (only when you actively
+  open the built-in barcode scanner; use a physical scanner or type the code and
+  you never grant it) and **Bluetooth** (only when you open Settings → Printers
+  to pick a paired thermal printer on Android — nothing is asked at install).
+  Printing works by generating a file you can print on any device, any printer —
+  or email to the customer.
 
 ---
 
@@ -323,8 +324,10 @@ Open it from the **gear icon (⚙) at the top right of the Sell tab**.
 - **Store** — the shop's name (shown on receipts and reports).
 - **Print & export** — one place for everything printable/exportable:
   **Price labels** (58 mm roll or A4 sheet), **Product data (CSV)** (import or
-  export the product list), **Purchase orders** (share or print PO documents)
-  and **X & Z reports** (jumps to the Shift tab).
+  export the product list), **Purchase orders** (share or print PO documents),
+  **X & Z reports** (jumps to the Shift tab) and **Bluetooth printer**
+  (Android — pair a thermal printer in the phone's settings, pick it here, and
+  receipts + X/Z reports print to it directly; see the FAQ).
 - **Language** — the app's interface language: **English**, **Bahasa Melayu**
   or **Filipino**. Until you choose one, the app follows your phone's language
   (and uses English if your language is not supported). This is a **per-device** choice (each staff member's
@@ -653,7 +656,7 @@ Need help? See the [NurLedger support page](https://nurlogic.ai/support) or emai
 | "Schema still not detected" / "Still on schema vN" after running the SQL | Make sure the SQL Editor query **finished without errors** (a red error means it stopped early), then check again in the app. |
 | A weighed item shows the wrong weight | Re-check the scale's barcode format matches your locale's scale (Settings → the store's locale drives the barcode parser). You can always edit the weight before adding it to the order. |
 | Printed labels don't scan | Make sure you printed at 100% scale (no "fit to page"). Regenerate and print again; the barcodes are standard UPC-A/Code 39 and scan with any scanner. |
-| My Bluetooth thermal receipt printer doesn't appear when I tap Print | Expected today — the system print dialog only lists WiFi/AirPrint printers (iPhone), or WiFi printers and printers with a vendor Print Service app installed (Android). A small Bluetooth-only thermal printer has none of those. Use **Share receipt → PDF** and print the PDF instead. Direct Bluetooth printing is on the roadmap (Android first; iOS blocks this printer class entirely). |
+| My Bluetooth thermal receipt printer doesn't appear when I tap Print | The system print dialog only lists WiFi/AirPrint printers (iPhone), or WiFi printers and printers with a vendor Print Service app installed (Android) — a small Bluetooth-only thermal printer has none of those. **On Android:** pair the printer in the phone's Bluetooth settings (PIN 0000), then select it in **Settings → Printers** — receipts and X/Z reports then print to it directly, bypassing the dialog. **On iPhone:** use **Share receipt → PDF** and print the PDF (iOS blocks Bluetooth thermal printers entirely — see the FAQ). |
 | The register is locked and I don't know anyone's PIN | Unlocking works with **any** PIN — the locked user's, a coworker's, or the **Store PIN**. If the Store PIN is forgotten too, tap **Forgot the Store PIN?** and enter the **one-time recovery code** from when it was set. If the code is also lost, **Settings → Reset all data** is the only way (sync to the cloud first if you can). |
 
 ## FAQ
@@ -681,20 +684,27 @@ generated as files you can print on any device, any printer. X/Z reports can be
 printed or saved as PDF. You can also **email the receipt to the customer**
 (Settings → Receipt → Ask to email the receipt) or **share it as a PDF**
 (the **Share** button on the Payment Successful screen — WhatsApp, Telegram,
-Messages, or save it to print later). (Connecting a physical printer
-directly is on the roadmap.)
+Messages, or save it to print later). On Android you can additionally connect a
+**Bluetooth thermal printer directly** (see the next question).
 
 ### Can I print to a Bluetooth thermal receipt printer?
-Not directly yet — direct printer connection is on the roadmap, **Android
-first**. Today the **Print** button opens your device's system print dialog,
-which lists **WiFi / AirPrint printers** — a small Bluetooth-only thermal
-receipt printer (the 58 mm "mini" POS printers) will **not** appear there.
-What works today: **Share receipt → PDF**, then print that PDF from anything
-that can open it. On iPhone there's an extra wall: iOS does not allow apps
-to talk to Bluetooth Classic printers unless they are Apple MFi-certified
-(cheap thermal printers aren't), so Bluetooth thermal printing will be
-**Android-only** — on iPhone you print via WiFi/AirPrint or the PDF
-workaround.
+**On Android, yes — since this release.** Pair the printer in your phone's
+Bluetooth settings first (most thermal printers use PIN `0000`), then open
+**Settings → Printers** in NurLedger, allow the Bluetooth permission when
+asked, and tap the printer in the list. Once selected, the **Print** button on
+receipts and the **Print** button on X/Z reports send to the printer directly —
+the system dialog is skipped. Tap **Use dialog** in the same screen to go back
+to the normal print dialog at any time. If no printer is selected, the Print
+button behaves exactly as before.
+
+**On iPhone/iPad it is not possible:** the **Print** button opens the iOS
+system print dialog, which lists **AirPrint (WiFi) printers** — a small
+Bluetooth-only thermal printer (the 58 mm "mini" POS printers) will **not**
+appear there. iOS does not allow apps to talk to Bluetooth Classic printers
+unless they are Apple MFi-certified (cheap thermal printers aren't), so this
+is an operating-system limit, not an app setting. What works on iPhone:
+**Share receipt → PDF**, then print that PDF from anything that can open it
+(or use a WiFi/AirPrint printer if your printer supports it).
 
 ### How do refunds work?
 Open **Insights → History**, tap the sale, and tap **Refund** to refund the whole

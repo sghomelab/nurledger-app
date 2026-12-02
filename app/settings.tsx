@@ -431,6 +431,16 @@ export default function SettingsScreen() {
             </View>
             <Ionicons name="chevron-forward" size={16} color={colors.slate400} />
           </Pressable>
+          {/* Bluetooth thermal printer (issue #36) — raw ESC/POS path; the
+              system dialog stays the default until a printer is picked. */}
+          <Pressable style={styles.linkRow} onPress={() => router.push('/printers')}>
+            <Ionicons name="bluetooth-outline" size={20} color={colors.primary} />
+            <View style={styles.linkInfo}>
+              <Text style={styles.linkTitle}>{t('settings.printers')}</Text>
+              <Text style={styles.linkSub}>{t('settings.printersSub')}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={16} color={colors.slate400} />
+          </Pressable>
         </Card>
 
         <Card>

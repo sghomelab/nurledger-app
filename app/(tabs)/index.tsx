@@ -8,6 +8,7 @@ import { useProducts } from '../../src/hooks/useAppData';
 import { useShift, useUsers } from '../../src/hooks/useShift';
 import { useSync } from '../../src/hooks/useSync';
 import { useT } from '../../src/hooks/useT';
+import { printRowsThermal } from '../../src/hooks/useThermalPrinter';
 import { useLayout } from '../../src/hooks/useLayout';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
@@ -319,7 +320,9 @@ export default function SellTab() {
 
   /** Issue #27: print the receipt via the system print dialog (same HTML
    *  rendering as the on-screen view and the PDF share — what the customer
-   *  sees is exactly what gets printed). */
+   *  sees is exactly what gets printed). Issue #36: when a Bluetooth thermal
+   *  printer is selected in Settings → Printers, the SAME rows go out as
+   *  raw ESC/POS instead; no selection (or iOS) keeps this dialog (D4). */
   const printReceipt = useCallback(async () => {
     if (!receipt || printing) return;
     setPrinting(true);
@@ -331,7 +334,15 @@ export default function SellTab() {
         currency,
         changeMinor,
       });
-      await Print.printAsync({ html: renderReceiptHtml(layoutReceipt(data, receiptWidth)) });
+      const rows = layoutReceipt(data, receiptWidth);
+      const thermal = await printRowsThermal(rows, receiptWidth);
+      if (thermal.outcome === 'failed') {
+        Alert.alert(t('receipt.printFailed'), thermal.error);
+        return;
+      }
+      if (thermal.outcome === 'not-configured') {
+        await Print.printAsync({ html: renderReceiptHtml(rows) });
+      }
     } catch (e) {
       Alert.alert(t('receipt.printFailed'), e instanceof Error ? e.message : String(e));
     } finally {
