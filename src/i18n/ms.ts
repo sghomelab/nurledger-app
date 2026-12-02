@@ -176,6 +176,20 @@ const ms: Record<keyof EnDict, string> = {
   'firstRun.emptySub': 'Tiada produk, stok atau jualan. Tambahkan item anda sendiri dari tab Inventori.',
   'firstRun.busy': 'Menyiapkan…',
   'firstRun.failed': 'Persediaan gagal. Tiada apa diubah — sila cuba lagi.',
+  'onb.s1Title': 'Kedai anda, dalam satu peranti',
+  'onb.s1Body':
+    'Penjualan, stok, syif dan laporan dalam satu aplikasi luar talian. Tiada internet diperlukan untuk membuka, menjual atau menutup.',
+  'onb.s2Title': 'Luar talian dahulu',
+  'onb.s2Body':
+    'Jalankan sehari penuh tanpa isyarat. Semua disimpan dalam peranti; tiada apa dihantar ke mana-mana sehingga anda hidupkan penyegerakan.',
+  'onb.s3Title': 'Penyegerakan awan adalah pilihan',
+  'onb.s3Body':
+    'Projek Supabase percuma anda sendiri menyimpan salinan data anda dan berkongsi merentas peranti, apabila anda bersedia. Mati secara lalai — lihat panduan pengguna untuk penyediaan 5–10 minit.',
+  'onb.s4Title': 'Pekerja anda, PIN mereka sendiri',
+  'onb.s4Body':
+    'Juruwang mengesahkan bayaran balik, diskaun dan perubahan harga dengan PIN sendiri — supaya log audit sentiasa menunjukkan siapa melakukan apa. Pendaftaran juga mengunci dirinya sendiri apabila anda menjauh.',
+  'onb.next': 'Seterusnya',
+  'onb.getStarted': 'Mari mula',
   'app.bootFailed': 'Aplikasi tidak dapat memulakan pangkalan datanya.',
   'app.retry': 'Cuba lagi',
 
@@ -197,6 +211,12 @@ const ms: Record<keyof EnDict, string> = {
   'settings.themeLight': 'Cerah',
   'settings.themeDark': 'Gelap',
   'settings.themeNote': 'Hanya terpakai pada peranti ini. Data anda tidak berubah.',
+  'settings.accent': 'Warna aksen',
+  'settings.accentNote': 'Menukar warna utama butang, pautan dan sorotan. Hanya terpakai pada peranti ini.',
+  'settings.accentIndigo': 'Indigo',
+  'settings.accentBlue': 'Biru',
+  'settings.accentViolet': 'Ungu',
+  'settings.accentSky': 'Langit',
   'settings.printExport': 'Cetakan & eksport',
   'settings.printLabels': 'Label harga',
   'settings.printLabelsSub': 'Rol 58mm atau helai A4 — kongsi untuk dicetak',
