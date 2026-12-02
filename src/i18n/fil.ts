@@ -147,6 +147,20 @@ const fil: Record<keyof EnDict, string> = {
   'firstRun.emptySub': 'Walang produkto, stock o benta. Idagdag ang sarili mong mga item mula sa Inventory tab.',
   'firstRun.busy': 'Nagse-set up…',
   'firstRun.failed': 'Hindi natapos ang setup. Walang binago — pakisubukan ulit.',
+  'onb.s1Title': 'Ang iyong tindahan, sa isang device',
+  'onb.s1Body':
+    'Benta, stock, shift at mga ulat sa isang offline-first na app. Hindi kailangan ng internet para bumukas, magbenta o magsara.',
+  'onb.s2Title': 'Offline muna',
+  'onb.s2Body':
+    'Makapagbenta ng buong araw kahit walang signal. Nasa device ang lahat; walang ipinapadala kahit saan hanggang i-on mo ang sync.',
+  'onb.s3Title': 'Opsyonal ang cloud sync',
+  'onb.s3Body':
+    'Ang sarili mong libreng Supabase project ang nagba-backup ng data mo at nagbabahagi sa ibang device, kapag handa ka na. Naka-off by default — tingnan ang user guide para sa 5–10 minutong setup.',
+  'onb.s4Title': 'Ang mga staff mo, ang sarili nilang PIN',
+  'onb.s4Body':
+    'Kailangan ng cashier ang sarili nilang PIN para kumpirmahin ang refund, diskwento at pagbabago ng presyo — kaya laging sinasabi ng audit log kung sino ang gumawa. Nagsasara rin ng sarili ang register kapag lumayo ka.',
+  'onb.next': 'Susunod',
+  'onb.getStarted': 'Magsimula',
   'app.bootFailed': 'Hindi masimulan ng app ang database nito.',
   'app.retry': 'Subukan ulit',
   'settings.title': 'Setting ng tindahan',
@@ -165,6 +179,12 @@ const fil: Record<keyof EnDict, string> = {
   'settings.themeLight': 'Light',
   'settings.themeDark': 'Dark',
   'settings.themeNote': 'Para lang sa device na ito. Ang data mo ay hindi magbabago.',
+  'settings.accent': 'Kulay ng accent',
+  'settings.accentNote': 'Binabago ang pangunahing kulay ng mga button, link at highlight. Para lang sa device na ito.',
+  'settings.accentIndigo': 'Indigo',
+  'settings.accentBlue': 'Asul',
+  'settings.accentViolet': 'Violeta',
+  'settings.accentSky': 'Langit',
   'settings.printExport': 'Pagpaprint at i-export',
   'settings.printLabels': 'Mga label ng presyo',
   'settings.printLabelsSub': '58mm roll o A4 sheet — ibahagi para i-print',

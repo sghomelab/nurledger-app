@@ -84,3 +84,33 @@ export async function setAutoLockMinutes(mins: AutoLockMinutes): Promise<void> {
     String(mins),
   ]);
 }
+
+// ── Accent color (issue #22, Settings → Theme) ───────────────────────────────
+
+/**
+ * The accent overlay for `primary`/`primarySoft` — device-local, non-synced
+ * (same table/pattern as the theme + auto-lock choices). `null`/unknown →
+ * indigo, the historic look; `withAccent` in theme/tokens does the lookup so
+ * a corrupted value can never blank the UI.
+ */
+export type { AccentId } from '../theme/tokens';
+import { ACCENTS, type AccentId } from '../theme/tokens';
+
+const ACCENT_KEY = 'ui.accent';
+
+export async function getAccent(): Promise<AccentId> {
+  const db = await getDb();
+  const row = await db.getFirstAsync<{ value: string }>(
+    `SELECT value FROM settings WHERE key = '${ACCENT_KEY}'`,
+  );
+  const v = row?.value;
+  return v && v in ACCENTS ? (v as AccentId) : 'indigo';
+}
+
+export async function setAccent(accent: AccentId): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [
+    ACCENT_KEY,
+    accent,
+  ]);
+}

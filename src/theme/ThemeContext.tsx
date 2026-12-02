@@ -8,8 +8,15 @@ import {
   type ReactNode,
 } from 'react';
 import { useColorScheme } from 'react-native';
-import { colors, colorsDark, type Palette } from './tokens';
-import { getUiTheme, setUiTheme, type UiTheme } from '../repositories/uiSettingsRepository';
+import { colors, colorsDark, withAccent, type Palette } from './tokens';
+import {
+  getUiTheme,
+  setUiTheme,
+  type UiTheme,
+  getAccent,
+  setAccent as persistAccent,
+  type AccentId,
+} from '../repositories/uiSettingsRepository';
 
 interface ThemeContextValue {
   /** The stored choice — 'system' follows the device scheme. */
@@ -19,6 +26,9 @@ interface ThemeContextValue {
   /** The active palette — screens style with this, never with the raw token objects. */
   colors: Palette;
   setTheme: (t: UiTheme) => void;
+  /** The stored accent (issue #22) — overlays primary/primarySoft on the palette. */
+  accent: AccentId;
+  setAccent: (a: AccentId) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -37,11 +47,14 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const systemScheme = useColorScheme();
   const [theme, setThemeState] = useState<UiTheme>('light');
+  const [accent, setAccentState] = useState<AccentId>('indigo');
 
   useEffect(() => {
     let cancelled = false;
-    void getUiTheme().then((t) => {
-      if (!cancelled) setThemeState(t);
+    void Promise.all([getUiTheme(), getAccent()]).then(([t, a]) => {
+      if (cancelled) return;
+      setThemeState(t);
+      setAccentState(a);
     });
     return () => {
       cancelled = true;
@@ -53,10 +66,22 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     void setUiTheme(t);
   }, []);
 
+  const setAccent = useCallback((a: AccentId) => {
+    setAccentState(a);
+    void persistAccent(a); // NOT setAccent — that would recurse into itself
+  }, []);
+
   const isDark = theme === 'dark' || (theme === 'system' && systemScheme === 'dark');
   const value = useMemo<ThemeContextValue>(
-    () => ({ theme, isDark, colors: isDark ? colorsDark : colors, setTheme }),
-    [theme, isDark, setTheme],
+    () => ({
+      theme,
+      isDark,
+      colors: withAccent(isDark ? colorsDark : colors, accent, isDark),
+      setTheme,
+      accent,
+      setAccent,
+    }),
+    [theme, isDark, accent, setTheme, setAccent],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
