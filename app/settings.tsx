@@ -10,6 +10,8 @@ import { useUsers } from '../src/hooks/useShift';
 import { getCloudAdapter, useSync } from '../src/hooks/useSync';
 import { useT } from '../src/hooks/useT';
 import { useTheme } from '../src/theme/ThemeContext';
+import { ACCENTS, type AccentId } from '../src/theme/tokens';
+import type { MsgKey } from '../src/i18n';
 import { getDb } from '../src/db/database';
 import { resetAllData } from '../src/db/firstRun';
 import { updateOutlet } from '../src/repositories/outletRepository';
@@ -58,6 +60,14 @@ import { fonts, radius, spacing, type Palette } from '../src/theme/tokens';
  * Saving is PIN-gated for cashiers (FR-500 / DEV-005 — "store_settings"):
  * an owner/manager PIN unlocks the save, single-action.
  */
+/** i18n keys for the accent swatch labels (issue #22). */
+const ACCENT_LABEL_KEYS: Record<AccentId, MsgKey> = {
+  indigo: 'settings.accentIndigo',
+  blue: 'settings.accentBlue',
+  violet: 'settings.accentViolet',
+  sky: 'settings.accentSky',
+};
+
 export default function SettingsScreen() {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
@@ -66,7 +76,7 @@ export default function SettingsScreen() {
   const [gateVisible, setGateVisible] = useState(false);
   const { outlet, reload } = useOutlet();
   const { t, lang, setLanguage } = useT();
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, accent, setAccent } = useTheme();
 
   const [name, setName] = useState('');
   const [currency, setCurrency] = useState('SGD');
@@ -454,6 +464,28 @@ export default function SettingsScreen() {
             onChange={(v) => setTheme(v === t('settings.themeDark') ? 'dark' : v === t('settings.themeSystem') ? 'system' : 'light')}
           />
           <Text style={styles.note}>{t('settings.themeNote')}</Text>
+
+          {/* Accent colour (issue #22) — swaps primary/primarySoft only;
+              semantic colours (money/warning/expiry) never change. */}
+          <Text style={styles.accentLabel}>{t('settings.accent')}</Text>
+          <View style={styles.accentRow}>
+            {(Object.keys(ACCENTS) as Array<keyof typeof ACCENTS>).map((id) => {
+              const selected = accent === id;
+              return (
+                <Pressable
+                  key={id}
+                  style={[styles.accentSwatch, { backgroundColor: ACCENTS[id].light.primary }, selected && styles.accentSwatchSel]}
+                  onPress={() => setAccent(id)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
+                  accessibilityLabel={t(ACCENT_LABEL_KEYS[id])}
+                >
+                  {selected && <Ionicons name="checkmark" size={18} color={colors.white} />}
+                </Pressable>
+              );
+            })}
+          </View>
+          <Text style={styles.note}>{t('settings.accentNote')}</Text>
         </Card>
 
         {/* Issue #26: register security — owner-only (the section's secrets
@@ -750,6 +782,18 @@ function Segmented({ options, value, onChange }: { options: string[]; value: str
 
 function makeStyles(colors: Palette) {
   return StyleSheet.create({
+    accentLabel: { fontFamily: fonts.sansSemiBold, fontSize: 13, color: colors.slate700, marginTop: spacing.md, marginBottom: spacing.xs },
+    accentRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.xs },
+    accentSwatch: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 2,
+      borderColor: 'transparent',
+    },
+    accentSwatchSel: { borderColor: colors.slate900 },
 
     flex: { flex: 1, backgroundColor: colors.slate50 },
     content: { padding: spacing.lg, paddingBottom: 24, gap: spacing.lg },

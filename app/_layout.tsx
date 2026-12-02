@@ -9,6 +9,7 @@ import { loadFonts } from '../src/fonts';
 import { getDb } from '../src/db/database';
 import { isFirstRunPending, onFirstRunStateChange } from '../src/db/firstRun';
 import { FirstRunScreen } from '../src/components/FirstRunScreen';
+import { OnboardingCarousel } from '../src/components/OnboardingCarousel';
 import { useT } from '../src/hooks/useT';
 import { checkIdle, touch, useSecurity } from '../src/hooks/useSecurity';
 import { ThemeProvider, useTheme } from '../src/theme/ThemeContext';
@@ -31,6 +32,10 @@ export default function RootLayout() {
   const { t } = useT();
   // null = still bootstrapping (splash up); true = first-run choice pending.
   const [firstRunPending, setFirstRunPending] = useState<boolean | null>(null);
+  // Issue #31: onboarding carousel shown before FirstRunScreen while the
+  // first-run gate is pending. Component state only (D1 — no DB flag); a
+  // factory reset re-arms firstRunPending and this branch remounts fresh.
+  const [introSeen, setIntroSeen] = useState(false);
 
   const [bootFailed, setBootFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -48,7 +53,11 @@ export default function RootLayout() {
         // Re-gate on first-run state changes (factory reset from Settings).
         unsubscribe = onFirstRunStateChange(async () => {
           const d = await getDb();
-          setFirstRunPending(await isFirstRunPending(d));
+          const pending = await isFirstRunPending(d);
+          // Issue #31 O4 (default: re-show): a factory reset re-arms the
+          // gate — restart the intro too, not just the choice screen.
+          if (pending) setIntroSeen(false);
+          setFirstRunPending(pending);
         });
         // Unmounted while awaiting → drop the listener we just added.
         if (cancelled) unsubscribe();
@@ -91,13 +100,23 @@ export default function RootLayout() {
   }
   if (firstRunPending === null) return null; // splash still covering
   if (firstRunPending) {
-    // Pre-provider screen with the light palette — pin the status bar to
+    // Pre-provider screens with the light palette — pin the status bar to
     // dark-on-light so it stays legible when the iOS device is in dark mode
     // (app.json userInterfaceStyle is "automatic").
+    //
+    // Issue #31 (D1): the onboarding carousel stages INSIDE the existing
+    // `seeded_v1` gate — no new DB flag. Stage state is component state:
+    // carousel → (Get started) → FirstRunScreen. A factory reset re-arms
+    // `firstRunPending`, remounting this branch at the carousel (O4 default:
+    // the intro re-shows, consistent with the choice screen).
     return (
       <>
         <StatusBar style="dark" />
-        <FirstRunScreen />
+        {introSeen ? (
+          <FirstRunScreen />
+        ) : (
+          <OnboardingCarousel onDone={() => setIntroSeen(true)} />
+        )}
       </>
     );
   }

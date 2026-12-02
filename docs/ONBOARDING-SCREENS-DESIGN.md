@@ -1,6 +1,13 @@
 # Onboarding Screens — Design (issue #31)
 
-**Status:** DRAFT — awaiting review (merge = design approved).
+**Status:** DESIGN APPROVED (PR #32 merged) — implemented (tsc 0 · jest 48/48
+· AVD-verified: fresh install → 4 screens → Get started → choice screen →
+app; never re-shows on relaunch; re-shows after Reset all data; en/ms/fil +
+tablet landscape render).
+**Open items:** O1 ✅ **4 screens** (adds the safety teaser) — answered by
+Mas 2026-12-01. O2 ✅ default (no "Watch intro again" in 1.3.0) · O3 ✅
+default (all three languages) · O4 ✅ default (re-show after factory reset) —
+pending explicit confirmation at the pre-build question sweep.
 **Target release:** 1.3.0 (1.2.1 is reserved for the §6 PIN-gate decision on #26).
 
 ## 1. What and why
@@ -23,7 +30,7 @@ no context about what the app is or why it works offline-first.
 fresh install / factory reset
         │
         ▼
-  OnboardingCarousel (NEW — 3 screens)
+  OnboardingCarousel (NEW — 4 screens, O1: Mas chose 4 on 2026-12-01)
   [icon + title + 2–3 lines] · dots · Next / Get started
         │  (Get started)
         ▼
@@ -41,6 +48,9 @@ fresh install / factory reset
 3. **☁️ Cloud sync is optional** — your own free Supabase project backs up your
    data and shares it across devices, when you're ready. Off by default — see the
    user guide for the 5–10 minute setup.
+4. **🔐 Your staff, their own PINs** — cashiers confirm refunds, discounts and
+   price changes with their own PIN so the audit log always says who did what;
+   the register also locks itself when you step away. (O1: the safety teaser.)
 
 ## 3. Decision log
 
@@ -56,8 +66,8 @@ fresh install / factory reset
 
 ## 4. Open items (need Mas's call before build GO)
 
-- **O1 — Screen count:** 3 screens as drafted, or add a 4th (cashier PINs /
-  register-lock safety teaser)? *Default: 3.*
+- **O1 — Screen count: ✅ ANSWERED (Mas, 2026-12-01): 4 screens** — the
+  drafted 3 + the cashier-PIN / register-lock safety teaser.
 - **O2 — Re-watch from Settings:** add "Watch intro again" (would need a small
   settings flag + re-entering the gate)? *Default: no in 1.3.0.*
 - **O3 — Languages:** all three (en/ms/fil) now, or en-only with the rest as a
@@ -73,7 +83,7 @@ fresh install / factory reset
 - **No EAS build until Mas's explicit GO** (Gate 2). Per the pre-build question
   sweep: O1–O4 must have explicit answers/deferrals before any build GO.
 - Both platforms from the same commit; one hypothesis: *fresh-install users see
-  the 3-screen intro, then the existing choice screen, and never the intro again
+  the 4-screen intro, then the existing choice screen, and never the intro again
   (except after a factory reset).*
 
 ## 6. Verification plan
@@ -82,7 +92,7 @@ fresh install / factory reset
    `firstRun.test.ts` / `firstRunSqlite.test.ts` untouched and passing; new
    component test for stage advance + "Get started" hand-off).
 2. **Device (cs-test AVD, `npx expo run:android`):**
-   - Fresh install (clear app data) → carousel shows, 3 screens, dots update,
+   - Fresh install (clear app data) → carousel shows, 4 screens, dots update,
      Next works, **Get started** → `FirstRunScreen` → pick sample/empty → app.
    - Carousel never re-appears on subsequent launches.
    - **Reset all data** (type-to-confirm) → carousel + choice screen re-appear.
