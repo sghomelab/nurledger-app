@@ -130,6 +130,20 @@ describe('renderEscPos', () => {
     expect(decode(b)).toContain('-'.repeat(32));
   });
 
+  it('indents indent:true rows (parity with the HTML renderer)', () => {
+    const plain = stripCmds(decode(renderEscPos([{ left: 'reason', right: '1.00' }], '58mm')));
+    const indented = stripCmds(decode(renderEscPos([{ left: 'reason', right: '1.00', indent: true }], '58mm')));
+    // right-aligned: both fill the full width, value flush right either way —
+    // the indent only pushes the left text two spaces in.
+    expect(plain.length).toBe(32);
+    expect(indented.length).toBe(32);
+    expect(indented.startsWith('  reason')).toBe(true);
+    expect(plain.startsWith('reason')).toBe(true);
+    expect(indented.endsWith('1.00')).toBe(true);
+    // left-only rows too (Z-report notes lines)
+    expect(stripCmds(decode(renderEscPos([{ left: 'note', indent: true }], '58mm')))).toBe('  note');
+  });
+
   it('encodes non-ASCII row text through CP437', () => {
     const b = renderEscPos([{ left: 'Café' }], '58mm');
     expect(b).toContain(0x82); // é

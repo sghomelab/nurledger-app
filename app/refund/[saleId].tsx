@@ -144,33 +144,41 @@ export default function RefundScreen() {
 
   // ---- live refund total (pure lib, same math the repository will execute) ----
   const totals = useMemo(() => {
-    if (!ctx) return { totalMinor: 0, perLine: new Map<string, number>() };
+    const empty = { totalMinor: 0, perLine: new Map<string, number>(), validCount: 0, invalidCount: 0 };
+    if (!ctx) return empty;
     const fullValues = lineFullRefundValues(ctx.lines, ctx.totalMinor);
     const perLine = new Map<string, number>();
     let total = 0;
+    let validCount = 0;
+    let invalidCount = 0;
     ctx.lines.forEach((l, i) => {
       const st = lines[l.saleLineId];
       if (!st) return;
       const units = l.isWeighed ? (l.qtyG ?? 0) : l.qty;
       const already = l.isWeighed ? (l.refundedQtyG ?? 0) : l.refundedQty;
       const requested = l.isWeighed ? (st.grams === '' ? 0 : parseInt(st.grams, 10) || 0) : st.qty;
-      if (requested <= 0) return;
+      if (requested <= 0) return; // "0 g" (or an untouched stepper) is NOT a selection
       const v = validateRefundLine(fullValues[i]!, units, already, requested);
       if (v.ok) {
         perLine.set(l.saleLineId, v.amountMinor);
         total += v.amountMinor;
+        validCount += 1;
+      } else {
+        // Over the refundable remainder — never silently drop it: the CTA
+        // stays disabled until the red grams input is corrected.
+        invalidCount += 1;
       }
     });
-    return { totalMinor: total, perLine };
+    return { totalMinor: total, perLine, validCount, invalidCount };
   }, [ctx, lines]);
 
-  const selectedCount = ctx ? ctx.lines.filter((l) => {
-    const st = lines[l.saleLineId];
-    if (!st) return false;
-    return l.isWeighed ? st.grams !== '' : st.qty > 0;
-  }).length : 0;
+  // The label counts only lines that will actually be refunded (valid amounts).
+  const selectedCount = totals.validCount;
 
-  const canSubmit = selectedCount > 0 && reason !== null && !busy;
+  // A line counts as selected only when it holds a POSITIVE, VALID amount
+  // ("0 g" is not a selection; over-the-remainder is invalid, not selected).
+  // Otherwise the CTA would open the PIN prompt and then fail in `planRefund`.
+  const canSubmit = totals.validCount > 0 && totals.invalidCount === 0 && reason !== null && !busy;
 
   const doRefund = async () => {
     if (!ctx || !reason) return;

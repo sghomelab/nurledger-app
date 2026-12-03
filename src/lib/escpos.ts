@@ -144,18 +144,23 @@ export function renderEscPos(rows: ReceiptRow[], width: ReceiptWidth): number[] 
       out.push(...bold(isBold));
     }
 
+    // `indent` rows (Z-report cash moves, notes, receipt tax categories) are
+    // indented by the HTML renderer (padding-left); paper needs the same or
+    // the hierarchy flattens. Two spaces = one level, well inside 32 cols.
+    const ind = r.indent ? '  ' : '';
+
     if (center) {
       out.push(...encodeEscPosText(r.center!), LF);
     } else if (r.right != null) {
       // Right-align: fold first (byte length == folded char length), then pad
       // the left part so the value sits flush at `cols`.
       const right = foldSmart(r.right);
-      const left = foldSmart(r.left ?? '');
+      const left = ind + foldSmart(r.left ?? '');
       const fitted = left.length > cols - right.length ? left.slice(0, Math.max(0, cols - right.length - 1)) : left;
       const pad = ' '.repeat(Math.max(1, cols - fitted.length - right.length));
       out.push(...encodeEscPosText(fitted + pad + right), LF);
     } else {
-      out.push(...encodeEscPosText(foldSmart(r.left ?? '')), LF);
+      out.push(...encodeEscPosText(ind + foldSmart(r.left ?? '')), LF);
     }
   }
 

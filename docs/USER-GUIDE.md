@@ -60,8 +60,9 @@ stock, shifts and reports — all on one device.
 - **Almost no permissions.** NurLedger asks for nothing unusual — no location.
   The only permissions it can request are the **camera** (only when you actively
   open the built-in barcode scanner; use a physical scanner or type the code and
-  you never grant it) and **Bluetooth** (only when you open Settings → Printers
-  to pick a paired thermal printer on Android — nothing is asked at install).
+  you never grant it) and **Bluetooth** (only when you open Settings → Print &
+  export → Bluetooth printer to pick a paired thermal printer on Android —
+  nothing is asked at install).
   Printing works by generating a file you can print on any device, any printer —
   or email to the customer.
 
@@ -71,7 +72,8 @@ stock, shifts and reports — all on one device.
 
 The first time you open the app, a short **four-screen welcome** walks you
 through how NurLedger works (selling, security, and getting set up). Tap
-**Skip** at any time — it never appears again once you finish.
+**Next** through the four screens and **Get started** on the last one — it
+never appears again once you finish.
 
 Then you'll be asked how you'd like to start — with a **sample store** (a full
 set of demo products, so you can try every screen) or **start empty** and add
@@ -128,7 +130,9 @@ locked — tap the banner to open one (the Shift tab).
 ![Payment successful — receipt on screen, Share / Email buttons](https://nurlogic.ai/screenshots/payment-successful.png)
 
 **Staff permissions:** cashiers can sell, but **discounts and price overrides**
-ask for the manager/owner PIN. Cashiers can also have their **own PIN** — it
+ask for a PIN — the **cashier's own** when the store switch in Settings →
+Security is on (the default), otherwise the manager/owner PIN. Cashiers can
+also have their **own PIN** — it
 lets them unlock the register after it auto-locks, and it's needed to switch
 back to them. The register itself **locks when nobody is using it** (see *The
 register lock and forgotten PINs* below). All PINs are device-only and never
@@ -370,8 +374,11 @@ Open it from the **gear icon (⚙) at the top right of the Sell tab**.
   and privileged action). See *The register lock and forgotten PINs*.
 - **Cloud sync** — see below.
 - **Staff** — managed on the **Shift** tab (see *Adding cashiers and managing
-  PINs* below), not in Settings. PIN-gated actions (discounts, price overrides,
-  refunds, stocktakes, closing shifts, settings) ask for the manager/owner PIN.
+  PINs* below), not in Settings. PIN-gated actions (stocktakes, closing shifts,
+  settings) ask for the manager/owner PIN; **discounts, price overrides and
+  refunds** ask for the **cashier's own PIN** when the store switch in
+  Settings → Security is on (it is on by default) — see *Roles: what owners and
+  cashiers can do*.
 - **Danger zone** — **Reset all data** wipes everything on this device
   (PIN-gated, type-to-confirm). If cloud sync is on, sync first.
 
@@ -704,7 +711,7 @@ Need help? See the [NurLedger support page](https://nurlogic.ai/support) or emai
 | "Schema still not detected" / "Still on schema vN" after running the SQL | Make sure the SQL Editor query **finished without errors** (a red error means it stopped early), then check again in the app. |
 | A weighed item shows the wrong weight | Re-check the scale's barcode format matches your locale's scale (Settings → the store's locale drives the barcode parser). You can always edit the weight before adding it to the order. |
 | Printed labels don't scan | Make sure you printed at 100% scale (no "fit to page"). Regenerate and print again; the barcodes are standard UPC-A/Code 39 and scan with any scanner. |
-| My Bluetooth thermal receipt printer doesn't appear when I tap Print | The system print dialog only lists WiFi/AirPrint printers (iPhone), or WiFi printers and printers with a vendor Print Service app installed (Android) — a small Bluetooth-only thermal printer has none of those. **On Android:** pair the printer in the phone's Bluetooth settings (PIN 0000), then select it in **Settings → Printers** — receipts and X/Z reports then print to it directly, bypassing the dialog. **On iPhone:** use **Share receipt → PDF** and print the PDF (iOS blocks Bluetooth thermal printers entirely — see the FAQ). |
+| My Bluetooth thermal receipt printer doesn't appear when I tap Print | The system print dialog only lists WiFi/AirPrint printers (iPhone), or WiFi printers and printers with a vendor Print Service app installed (Android) — a small Bluetooth-only thermal printer has none of those. **On Android:** pair the printer in the phone's Bluetooth settings (PIN 0000), then select it in **Settings → Print & export → Bluetooth printer** (and set **Receipt width → 58 mm** for a 58 mm printer) — receipts and X/Z reports then print to it directly, bypassing the dialog. **On iPhone:** use **Share receipt → PDF** and print the PDF (iOS blocks Bluetooth thermal printers entirely — see the FAQ). |
 | The register is locked and I don't know anyone's PIN | Unlocking works with **any** PIN — the locked user's, a coworker's, or the **Store PIN**. If the Store PIN is forgotten too, tap **Forgot the Store PIN?** and enter the **one-time recovery code** from when it was set. If the code is also lost, **Settings → Reset all data** is the only way (sync to the cloud first if you can). |
 
 ## FAQ
@@ -738,12 +745,18 @@ Messages, or save it to print later). On Android you can additionally connect a
 ### Can I print to a Bluetooth thermal receipt printer?
 **On Android, yes — since this release.** Pair the printer in your phone's
 Bluetooth settings first (most thermal printers use PIN `0000`), then open
-**Settings → Printers** in NurLedger, allow the Bluetooth permission when
-asked, and tap the printer in the list. Once selected, the **Print** button on
-receipts and the **Print** button on X/Z reports send to the printer directly —
-the system dialog is skipped. Tap **Use dialog** in the same screen to go back
-to the normal print dialog at any time. If no printer is selected, the Print
-button behaves exactly as before.
+**Settings → Print & export → Bluetooth printer** in NurLedger, allow the
+Bluetooth permission when asked, and tap the printer in the list. Once selected,
+the **Print** button on receipts and the **Print** button on X/Z reports send to
+the printer directly — the system dialog is skipped. Tap **Use dialog** in the
+same screen to go back to the normal print dialog at any time. If no printer is
+selected, the Print button behaves exactly as before.
+
+**Set the paper width to match the printer.** Most mini thermal printers —
+including the Goojprt JP-58H/58K — are **58 mm** (32 characters per line). The
+app's receipt width defaults to **80 mm**, so if your printer is a 58 mm model
+also set **Settings → Print & export → Receipt width → 58 mm**; otherwise lines
+wrap and the right-aligned amounts no longer line up on paper.
 
 **On iPhone/iPad it is not possible:** the **Print** button opens the iOS
 system print dialog, which lists **AirPrint (WiFi) printers** — a small
@@ -755,9 +768,13 @@ is an operating-system limit, not an app setting. What works on iPhone:
 (or use a WiFi/AirPrint printer if your printer supports it).
 
 ### How do refunds work?
-Open **Insights → History**, tap the sale, and tap **Refund** to refund the whole
-sale or individual lines. Returned items are restocked (per line), you record a
-reason, and cashiers are asked for the manager/owner PIN.
+Tap the **refund arrow** in the Sell tab header (or **Refund a sale** on the
+Shift tab), pick the sale from the recent list — search by receipt number — then
+tap **Refund sale** and choose the lines. Returned items are restocked (on by
+default, per line), and you record a reason. Cashiers are asked for **their own
+PIN** when the store switch is on (the default); with the switch off they are
+asked for the manager/owner PIN. **Insights → History** still works if you
+prefer finding the sale there.
 
 ### Who needs a PIN?
 You (the owner) hold the **Store PIN** — the shop's master PIN — and you can

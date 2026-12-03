@@ -105,6 +105,11 @@ export default function RefundPicker() {
               accessibilityHint={t('insights.openSaleHint')}
             >
               <View style={{ flex: 1 }}>
+                {/* Receipt # first: it's what the search box matches, so the
+                    user can confirm the row is the one they typed. */}
+                <Text style={styles.rowReceipt} numberOfLines={1}>
+                  #{s.uuid.slice(0, 8).toUpperCase()}
+                </Text>
                 <Text style={styles.rowTitle} numberOfLines={1}>
                   {new Date(s.createdAt).toLocaleString([], {
                     month: 'short',
@@ -166,6 +171,7 @@ function makeStyles(colors: Palette) {
       borderBottomWidth: 1,
       borderBottomColor: colors.slate100,
     },
+    rowReceipt: { fontFamily: fonts.mono, fontSize: typography.micro, color: colors.slate500, marginBottom: 1 },
     rowTitle: { fontFamily: fonts.sansSemiBold, fontSize: typography.caption, color: colors.slate900 },
     rowMeta: { fontFamily: fonts.sans, fontSize: typography.micro, color: colors.slate400, marginTop: 1 },
     rowTotal: { fontFamily: fonts.mono, fontSize: typography.caption, color: colors.slate900 },
