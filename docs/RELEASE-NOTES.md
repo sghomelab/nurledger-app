@@ -6,6 +6,84 @@ FR → file/test mapping lives in `FR-COVERAGE.md`.
 
 ---
 
+## 1.3.0 — printing, refunds, onboarding & accents (prepared 2026-12-03; **not built yet**)
+
+> Status (2026-12-03): **release candidate on `main` (`b8440e8`), no build queued.**
+> Gates at this commit: `npx tsc --noEmit` 0 · `npx jest` **693/693**
+> (Node 22) · `npx expo prebuild --clean` OK · expo SDK 58.0.22 · **no schema
+> migrations** and **no new permissions beyond Bluetooth**. Version bump in
+> `app.json`: **1.3.0 / iOS buildNumber 12 / Android versionCode 9** (EAS
+> auto-bumps — verify the actual numbers from the IPA `Info.plist` / AAB
+> manifest, then sync `app.json`).
+>
+> **Blocked on:** (a) an explicit build GO in the current exchange + a quota
+> check on the expo.dev dashboard; (b) the iOS store-state reconciliation below;
+> (c) the real-printer E2E (Carol's JP-58H on a physical Android phone).
+
+**Store state (verified via API 2026-12-03):**
+
+- **Android:** 1.2.0 / vc8 **live on production** (`status=completed`).
+- **iOS:** the only version record is **1.1.0 `WAITING_FOR_REVIEW`** (submitted
+  22 Nov) with **build 11 — a 1.2.0 binary — attached**. There is **no 1.2.0
+  version record**, and the submission item carries no build. This mismatch is
+  the likely reason 1.2.0 never progressed; it must be reconciled in the App
+  Store Connect web UI (withdraw the stuck submission, then submit 1.3.0 from
+  build 13) together with the pending bank account / Paid Apps Agreement.
+  **Do not attempt an `eas submit` for iOS until that state is clean.**
+
+**What's in 1.3.0** — all four requested features, AVD-verified:
+
+- **Bluetooth thermal printing (#36, PR #42)** — ESC/POS renderer
+  (`src/lib/escpos.ts`: CP437, align/bold/cut/feed) + SPP transport
+  (`useThermalPrinter`) + **Settings → Print & export → Bluetooth printer**
+  picker. Receipts and X/Z reports print directly when a printer is selected;
+  with none selected everything falls back to the system print dialog, so
+  existing users see zero change. Android-first (iOS has no SPP/MFi path —
+  documented in the FAQ). New Android permissions: `BLUETOOTH`,
+  `BLUETOOTH_ADMIN`, `BLUETOOTH_CONNECT` (runtime prompt, no location/scan).
+- **Cashier personal-PIN gate (#33, PR #39)** — store switch (Settings →
+  Security, **on by default**) that requires the **cashier's own PIN** for
+  refunds, price overrides and discounts; owners/managers act directly; a
+  cashier with no PIN is blocked with a clear message; every confirmation is
+  audit-logged as that person's own. Switch OFF = the previous manager/owner
+  PIN behaviour.
+- **Shorter refund path (#37, PR #40)** — refund arrow in the **Sell header**
+  and a **Refund a sale** card on **Shift**, both landing on a recent-sales
+  picker (this shift / today, receipt-number search) → sale → Refund. The
+  Insights → History route still works.
+- **First-launch onboarding (#31, PR #41)** — 4-screen welcome carousel shown
+  once on a fresh install (value props, how selling works, PIN/security,
+  set-up choices), skippable, never re-shown after completion.
+- **One-tap history (#16, PR #43)** — the clock icon in the Sell header
+  deep-links straight to Insights → History; re-tapping works even when
+  Insights is already mounted; the tab bar still respects the user's last
+  sub-tab.
+- **Accent colours (#22, PR #44)** — **Indigo (default) · Blue · Violet ·
+  Sky** in Settings → Theme, overlaying only `primary`/`primarySoft` (light +
+  dark shades). Hues with a semantic twin (emerald/amber/rose) are
+  deliberately excluded so a primary button can never look like a status
+  message; corrupt stored values fall back to indigo. Per-device.
+- **Email receipt (#19)** — already shipped in 1.1.0 (email sheet + QR scan +
+  "Ask to email the receipt"); re-verified, no further code needed.
+
+**Issues re-verified and fixed in this round** (device, 2026-12-03):
+#8 stocktake rendering · #17 refund restock layout · #24 sync banner spacing ·
+#10/#11 Add-Product scan buttons · #35 landscape rotation · #18 report naming
+("Shift snapshot" / "Shift Close — Z-Report"). Remaining genuine gaps: #5
+(long-press auto-fill — no design yet) and the real-printer E2E above; the
+other open issues are shipped-but-awaiting-tester-verification and close in one
+pass after Carol's check.
+
+**Known limitations**
+
+- Bluetooth printing is **Android-only** (iOS SPP/MFi wall; use AirPrint/PDF).
+- Real-printer output is **not yet verified on hardware** — the AVD cannot pair
+  SPP. The permission prompt, the system-dialog fallback and both print call
+  sites are AVD-verified (`printspooler` confirmed).
+- 1.3.0 has **not been built**; no store submission has been attempted.
+
+---
+
 ## 1.2.0 — cashier authentication & register lock (built 2026-11-19)
 
 > Status (2026-11-19): **both platforms built from the SAME commit `aa1df33`**

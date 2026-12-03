@@ -1,26 +1,26 @@
 # TODO / Roadmap
 
-_Last updated: 2026-11-09 — **1.0.0 submitted to both stores**
-(iOS build 3 `WAITING_FOR_REVIEW`; Android vc3 production rollout
-started, first-release review pending). Store states are tracked in
+_Last updated: 2026-12-03 — **1.2.0 live on Android (vc8); iOS store
+state needs reconciliation; 1.3.0 prepared on `main` (`b8440e8`), not
+built.** Store states and per-release detail are tracked in
 `RELEASE-NOTES.md`; this file is what to do next._
 
-## 1.0.1 (next patch)
+## Next release — 1.3.0 (prepared, awaiting GO)
 
-- [ ] **Fix KNOW-1: opening-float 10× input bug** — the numeric field
-      initializes "0.00" with the cursor at index 0, so typed digits
-      prepend (typed `100` → stored `1000.00`). Root-cause the
-      controlled-input pattern in the shift open dialog
-      (`app/(tabs)/shift.tsx`) and fix it so input replaces the
-      initial value.
-- [ ] **Audit every other controlled numeric field** for the same
-      cursor-at-0 / prepend pattern (close-shift counted cash
-      behaved differently in one pass — it is state-dependent, so it
-      is not exonerated): float, counted cash, product cost/price,
-      min/max, PO qty/cost, stocktake counts, discount amounts. Add a
-      regression test that fails without the fix.
-- [ ] Re-verify both gates (tsc 0, jest green) + a device smoke of
-      the shift open/close cycle.
+- [x] **KNOW-1 fixed** — the opening-float field no longer starts as
+      "0.00" with the cursor at index 0: `initialMoneyText(0)` returns
+      an empty string (`src/lib/money.ts`), with a regression test
+      (`money.test.ts` → `initialMoneyText — KNOW-1 regression`).
+      The float, discount, price-override and shift cash prompts all
+      start empty (no "0.00" to prepend into).
+- [ ] **Real-printer E2E** — pair Carol's Goojprt JP-58H (PIN 0000) on
+      a physical Android phone → Settings → Print & export → Bluetooth
+      printer → test print (receipt + Z-report). The AVD cannot pair
+      SPP; this is the only unverified user path in 1.3.0.
+- [ ] **iOS store reconciliation** — ASC currently holds only version
+      **1.1.0 `WAITING_FOR_REVIEW`** (submitted 22 Nov) with a **1.2.0
+      build** attached; withdraw it in the ASC UI, then submit 1.3.0
+      (build 13). Bank account + Paid Apps Agreement still pending.
 - [ ] Ship only on Mas's build GO (one hypothesis per build; quota
       check on the expo.dev dashboard first).
 
@@ -62,8 +62,8 @@ beyond the first testers:
   `expo-camera` + BarcodeScanner on Sell + Add/edit product, torch).
   Keyboard-wedge + typed barcodes + scale barcodes still work as before.
 - **FR-109 / FR-604 tail — physical ESC/POS printing + re-print from
-  history.** On-screen receipts (58/80mm) + printable label/PO
-  files cover printing without hardware.
+  history.** ✅ **shipped in 1.3.0** (#36) for Android Bluetooth
+  printers; iOS uses AirPrint/PDF (no SPP/MFi path).
 - **FR-106 — held / parked orders.** The schema exists, there is no
   UI, and it was never built — **decision taken at the 1.0.0 docs
   sync (2026-11-09): parked for v2**, not a v1 gap. (One active

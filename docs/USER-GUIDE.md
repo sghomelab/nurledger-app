@@ -69,15 +69,19 @@ stock, shifts and reports — all on one device.
 
 ## The five tabs
 
-The first time you open the app you'll be asked how you'd like to start — with
-a **sample store** (a full set of demo products, so you can try every screen)
-or **start empty** and add your own:
+The first time you open the app, a short **four-screen welcome** walks you
+through how NurLedger works (selling, security, and getting set up). Tap
+**Skip** at any time — it never appears again once you finish.
+
+Then you'll be asked how you'd like to start — with a **sample store** (a full
+set of demo products, so you can try every screen) or **start empty** and add
+your own:
 
 ![First-launch screen — Set up your store](https://nurlogic.ai/screenshots/firstrun.png)
 
 | Tab | What it's for |
 |---|---|
-| **Sell** | The register: scan (camera, physical scanner, or typed) or search items, take payment, on-screen receipt with optional email. Refund arrow + gear icon at the top right (refunds, Settings). |
+| **Sell** | The register: scan (camera, physical scanner, or typed) or search items, take payment, on-screen receipt with optional email. Top right: **clock** (jumps to transaction History), **refund arrow**, and **gear** (Settings). |
 | **Inventory** | Products, stock levels, stocktakes, label printing, suppliers, purchase orders, CSV import/export. |
 | **Expiry** | Your perishables, ranked by nearest expiry (FEFO). |
 | **Insights** | Tabbed analytics: **Overview**, **Financials**, **Products**, **History** — KPIs, P&L, top sellers, searchable sales history, CSV exports. |
@@ -344,8 +348,10 @@ Open it from the **gear icon (⚙) at the top right of the Sell tab**.
   (and uses English if your language is not supported). This is a **per-device** choice (each staff member's
   tablet can be in a different language) and it does **not** change the shop's
   currency or tax.
-- **Theme** — **Light**, **Dark** or **System** (follows the phone). Also
-  per-device; your data is unchanged.
+- **Theme** — **Light**, **Dark** or **System** (follows the phone), plus an
+  **accent colour** — **Indigo** (the default), **Blue**, **Violet** or
+  **Sky** — which recolours buttons, links and highlights across the app.
+  Both are per-device; your data is unchanged.
 - **Currency** — what you sell in. Pick a preset or any ISO currency code.
   ⚠️ Changing the currency reinterprets existing amounts in the new currency —
   re-price as needed. (Some currencies like JPY show no decimals.)
