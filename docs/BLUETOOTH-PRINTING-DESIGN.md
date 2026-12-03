@@ -1,10 +1,13 @@
 # Bluetooth Thermal Printing (design, issue #36)
 
 **Status:** DESIGN APPROVED (PR #38 merged) — **implemented** (D6 compile
-spike BUILD SUCCESSFUL on RN 0.88 / New Arch · tsc 0 · jest 666/666 ·
+spike BUILD SUCCESSFUL on RN 0.88 / New Arch · tsc 0 · jest 694/694 ·
 AVD: picker + lazy permission + D4 system-dialog default on receipts and
-X/Z verified; real-SPP print needs Carol's JP-58H + a physical phone — the
-AVD cannot pair SPP devices).
+X/Z verified). **Real-SPP print: DEFERRED TO PRODUCTION (Mas, 2026-12-03)**
+— the AVD cannot pair SPP devices, so the physical-printer hop is verified
+by real users after release instead of by a pre-release build or phone
+session (see the verification plan below; the renderer itself is unit-tested
+in `escpos.test.ts`).
 **Open items:** **ALL ANSWERED — Mas, 2026-12-03 (pre-build sweep).**
 O1 ✅ **Goojprt JP-58H/58K** (2026-12-01) ·
 O2 ✅ **receipts + X/Z only; labels later; no M2 unless needed** ·

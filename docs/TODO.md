@@ -14,10 +14,20 @@ state needs reconciliation; 1.3.0 prepared on `main`, not built
       (`money.test.ts` → `initialMoneyText — KNOW-1 regression`).
       The float, discount, price-override and shift cash prompts all
       start empty (no "0.00" to prepend into).
-- [ ] **Real-printer E2E** — pair Carol's Goojprt JP-58H (PIN 0000) on
-      a physical Android phone → Settings → Print & export → Bluetooth
-      printer → test print (receipt + Z-report). The AVD cannot pair
-      SPP; this is the only unverified user path in 1.3.0.
+- [x] **Real-printer E2E — DEFERRED TO PRODUCTION (Mas, 2026-12-03).**
+      The AVD cannot pair SPP, so this was the only unverified user path in
+      1.3.0. Mas's call: **do not spend a build or a phone session on it now** —
+      wait for the iOS 1.1.0 review to finish, release, and let real users test
+      Bluetooth printing on the production release instead. The code path is
+      still covered by `escpos.test.ts` (18 cases: encoding, alignment,
+      right-align flush at 32/48 cols, wrap, indent, cut) and the AVD covers
+      the picker/permission/dialog flow; only the physical SPP hop is untested.
+      **If production printing fails, it is a fix + rebuild, not a design gap.**
+- [x] **BUILD FREEZE (Mas, 2026-12-03): no EAS build of any kind until the
+      iOS 1.1.0 review completes.** This overrides the standing quota/GO
+      checklist as a *timing* rule — the GO + quota check are still required
+      afterwards, they just cannot be acted on yet. 1.3.0 stays a prepared,
+      unbuilt release candidate on `main`.
 - [ ] **iOS store reconciliation** — ASC currently holds only version
       **1.1.0 `WAITING_FOR_REVIEW`** (submitted 22 Nov) with a **1.2.0
       build** attached; withdraw it in the ASC UI, then submit 1.3.0
