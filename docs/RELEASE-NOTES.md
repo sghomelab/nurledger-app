@@ -69,7 +69,9 @@ FR → file/test mapping lives in `FR-COVERAGE.md`.
   Insights → History route still works.
 - **First-launch onboarding (#31, PR #41)** — 4-screen welcome carousel shown
   once on a fresh install (value props, how selling works, PIN/security,
-  set-up choices), skippable, never re-shown after completion.
+  set-up choices), **Next + dot indicators with no Skip button** (design D2 —
+  no swipe, no gesture dependency), never re-shown after completion and
+  re-shown after a factory reset. All 10 strings in en/ms/fil.
 - **One-tap history (#16, PR #43)** — the clock icon in the Sell header
   deep-links straight to Insights → History; re-tapping works even when
   Insights is already mounted; the tab bar still respects the user's last

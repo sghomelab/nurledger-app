@@ -12,6 +12,7 @@ stock, shifts and reports — all on one device.
 > about 5–10 minutes).
 
 **Contents**
+- [What's new in 1.3.0](#whats-new-in-130)
 - [Why NurLedger works the way it does](#why-nurledger-works-the-way-it-does)
 - [The five tabs](#the-five-tabs)
 - [Selling (the register)](#selling-the-register)
@@ -24,10 +25,38 @@ stock, shifts and reports — all on one device.
 - [Settings](#settings)
 - [Setting up cloud sync](#setting-up-cloud-sync)
 - [Adding more devices / cashiers](#adding-more-devices-a-second-tablet-or-phone)
-- [The register lock and forgotten PINs](#the-register-lock--forgotten-pins)
+- [The register lock and forgotten PINs](#the-register-lock-and-forgotten-pins)
 - [Turning it off / leaving / privacy](#turning-it-all-off--leaving)
 - [Troubleshooting](#troubleshooting)
 - [FAQ](#faq)
+
+---
+
+## What's new in 1.3.0
+
+Upgrading from an earlier version? This is what changed:
+
+- **Print straight to a Bluetooth thermal printer** (Android). Pair the printer
+  in your phone's Bluetooth settings once, pick it in **Settings → Print &
+  export → Bluetooth printer**, and the **Print** button on receipts and on X/Z
+  reports sends to it directly — the system dialog is skipped. If you don't
+  select a printer, nothing changes: the Print button works exactly as before.
+  On iPhone/iPad it stays on the system dialog (see
+  [the FAQ](#can-i-print-to-a-bluetooth-thermal-receipt-printer)).
+- **A shorter way to refund.** Tap the **refund arrow** in the Sell header, or
+  **Refund a sale** on the Shift tab, then pick the sale from a recent list —
+  you can search it by receipt number. See [Refunds](#refunds).
+- **A four-screen welcome** the first time you open the app, explaining how
+  selling, security and set-up work. It appears once and never again.
+- **Accent colours.** **Settings → Theme** now offers **Indigo** (the default),
+  **Blue**, **Violet** and **Sky**, alongside Light / Dark / System.
+- **Cashiers confirm with their own PIN.** A store switch in **Settings →
+  Security** — **on by default** — asks a cashier for *their own* PIN on
+  refunds, price overrides and discounts, so the audit log records who really
+  confirmed. Owners and managers are never asked. See
+  [Roles](#roles-what-owners-and-cashiers-can-do).
+- **One-tap history.** The **clock icon** in the Sell header jumps straight to
+  **Insights → History**.
 
 ---
 
@@ -379,6 +408,8 @@ Open it from the **gear icon (⚙) at the top right of the Sell tab**.
   refunds** ask for the **cashier's own PIN** when the store switch in
   Settings → Security is on (it is on by default) — see *Roles: what owners and
   cashiers can do*.
+- **Help** — **User guide & FAQ** opens this guide in your browser (needs an
+  internet connection; the register itself does not).
 - **Danger zone** — **Reset all data** wipes everything on this device
   (PIN-gated, type-to-confirm). If cloud sync is on, sync first.
 
@@ -817,7 +848,8 @@ updates immediately. It is a per-device choice, so each staff tablet can be in a
 different language.
 
 ### Does it have a dark mode?
-Yes. **Settings → Theme**: **Light**, **Dark** or **System** (follows the phone).
+Yes. **Settings → Theme**: **Light**, **Dark** or **System** (follows the phone),
+plus an **accent colour** — Indigo (the default), Blue, Violet or Sky.
 Per-device, and it never changes your data.
 
 ### What if my tablet breaks, is lost, or I need a new one?

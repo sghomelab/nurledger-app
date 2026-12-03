@@ -1,10 +1,18 @@
-# NurLedger 1.0.0 — Internal-tester release checklist
+# NurLedger — internal-tester release checklist
 
-Goal: get 1.0.0 to **internal testers only** (Google Play internal testing + TestFlight internal testers). This is not a public store release; the public-release gates are listed in section 8.
+> **Reusable checklist** — written for 1.0.0 and run again for every release
+> since. The **status line below always tracks the current release**;
+> per-release detail (build numbers, artifacts, store state) lives in
+> `docs/RELEASE-NOTES.md`, and the pre-build question sweep that gates every
+> build lives in `docs/TODO.md` plus the design docs' "Open items" sections.
+
+Goal: get each release to **internal testers only** (Google Play internal
+testing + TestFlight internal testers) before widening to a public release; the
+public-release gates are listed in section 8.
 
 Who does what: **[Mas]** needs a person with console/legal access, **[OpenCode]** is repo/build/device work, **[Both]** is shared. Do not start EAS builds or store actions without Mas's GO (see `docs/PACKAGING.md` §4). Items marked **(verify)** are store-console rules that change over time: check the console's own wording before relying on them.
 
-Status line to keep updated: `Last updated: 2026-11-09 · iOS 1.0.0 (build 3) SUBMITTED FOR REVIEW — appStoreState WAITING_FOR_REVIEW (screenshots captured on exact-res AVDs + uploaded via ASC API: iPhone 1290×2796, iPad 13" 2064×2752); Android 1.0.0 (vc3) production ROLLOUT STARTED (status=completed via Play API; store presence done via API) — first-release review pending, then Available. Both platforms now in their public-release pipeline — see docs/handoff/reports/0003-report.md`
+Status line to keep updated: `Last updated: 2026-12-03 · Android 1.2.0 (vc8) LIVE on production · iOS has NEVER been approved — the only version record is 1.1.0 WAITING_FOR_REVIEW with build 11 (a 1.2.0 binary) attached, held by review submission 80d76d18 (a second submission, 5cf8dfea, is an empty draft) · DECISION (Mas, 2026-12-03): let that review finish, do NOT withdraw it, then release; no eas submit for iOS until then · 1.3.0 PREPARED on main (tsc 0 · jest 694/694 · prebuild --clean OK), NOT built — BUILD FREEZE until the iOS 1.1.0 review completes, after which a quota check on the expo.dev dashboard + Mas's explicit build GO are still required before anything is queued`
 
 ## 0. Decisions already made
 

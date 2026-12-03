@@ -28,9 +28,12 @@ shifts — and syncs opportunistically (M5).
 - **Locale is data, not code.** Nothing is hardcoded to a country: currency, tax regime
   (inclusive/exclusive, any rate) and payment methods are per-outlet settings driven by
   locale engines (TaxEngine / PaymentMethods / BarcodeParser). One build, any country.
-- **No special permissions.** The release build asks for nothing — no camera, no
-  Bluetooth. Scanning is via keyboard-wedge scanners or typed barcodes; printing
-  (receipts, labels, POs) is generated files printable on any device.
+- **Almost no permissions.** Nothing is requested at install. The **camera** is
+  asked for only when you open the built-in barcode scanner (keyboard-wedge
+  scanners and typed barcodes work without it), and **Bluetooth** only when you
+  open Settings → Print & export → Bluetooth printer to pick a paired thermal
+  printer (Android). Everything else — receipts, labels, POs, X/Z reports — is
+  generated files printable on any device.
 - **Prototype-faithful.** Layout and navigation follow the KitePOS prototype (ADR-005):
   five tabs (Sell · Inventory · Expiry · Insights · Shift), Plus Jakarta Sans +
   JetBrains Mono, indigo-600/emerald-600/amber-500/rose-500/slate.
@@ -50,7 +53,18 @@ shifts — and syncs opportunistically (M5).
 | **Post-M6** | Insights: period-scoped **Payment Mix** tile — sales by payment method (locale-labeled, share % + amount, proportional bars, Total row) for Today / Current period / All time | ✅ done — **FR-400 → full** (last partial FR closed); `getPeriodSalesByMethod` + pure `paymentMix` + 4 unit tests (392 total); live-verified on all three periods against the pulled device DB — see `docs/MILESTONE-REPORTS.md` |
 | **1.0.0** | **First store release** (2026-11-09): built from `f40d0ce` (EAS `5d5508e7…` / `0c0adea6…`), artifact-verified **1.0.0 / vc3 / build 3**; i18n **+ Filipino**; PH VAT 12% preset; PIN hardening (CR-15, Post-M6); cloud schema **v8** (invite/claim codes, in-app account deletion, rejected-upload quarantine); production-AAB smoke test (full register day incl. offline sale + Z-report); 544 tests | ✅ **submitted to both stores** — iOS build 3 `WAITING_FOR_REVIEW` (ASC API); Android vc3 production rollout started (Play API, first-release review pending). Known issue KNOW-1 (opening-float 10× input) shipped open, fix in 1.0.1 — see `docs/RELEASE-NOTES.md` |
 
-M3→M6 deferrals (DEV-005) all landed in M6: stocktake UI, label printing, margin-compression UI, PO print/share. Remaining deferrals → v2 (decision at the 1.0.0 release, 2026-11-09): camera scan (FR-100), physical ESC/POS print / re-print (FR-109/FR-604 tail), held/parked orders (FR-106 — schema exists, no UI was ever built), e-invoicing (FR-605), transfers UI (FR-315), loyalty (NFR-9) — the release build ships no special permissions. Full status: `docs/REQUIREMENTS.md`. Details: `docs/MILESTONE-REPORTS.md` + `docs/SPEC-DEVIATION.md`.
+| **1.1.0** | **Tester enhancement batch** (2026-11-17): camera barcode scanning (Sell + product/carton barcode fields), gear = global Settings, tabbed Insights (Overview/Financials/Products/History), X/Z print + share, report naming + full en/ms/fil localization, email receipt, Light/Dark/System themes, refund restock placement, sync-banner spacing — all 21 tester issues (#2–#24) answered | ✅ built from `8106800` — Android **vc5** (preview APK to testers), iOS **build 9** in ASC. Issues stay open until testers verify |
+| **1.2.0** | **Cashier authentication & register lock** (issue #26): Store PIN + one-time offline recovery code, SHA-256 hash-chained audit log, auto-lock with any-PIN unlock, staff management with PIN-rank rules, PIN-gated privileged actions | ✅ built from `aa1df33` — Android **vc8 LIVE on production**; iOS **build 11** in ASC (attached to the 1.1.0 version record — see `docs/RELEASE-NOTES.md`) |
+| **1.3.0** | **Printing, refunds, onboarding & accents**: Bluetooth thermal printing for receipts + X/Z (Android), shorter refund path, 4-screen first-run welcome, accent colours (Indigo/Blue/Violet/Sky), cashier own-PIN gate, one-tap history | ✅ **prepared on `main`, NOT built** — build freeze until the iOS 1.1.0 review completes (Mas, 2026-12-03). Gates: tsc 0 · jest **694/694** · `prebuild --clean` OK |
+
+M3→M6 deferrals (DEV-005) all landed in M6: stocktake UI, label printing, margin-compression UI, PO print/share. Remaining deferrals → v2: held/parked orders (FR-106 — schema exists, no UI was
+ever built), e-invoicing (FR-605), transfers UI (FR-315), loyalty (NFR-9), and
+**price labels → Bluetooth thermal** (issue #45 — labels still go through the
+share sheet). Camera scan (FR-100) and physical ESC/POS print (FR-109/FR-604
+tail) were deferred at 1.0.0 and have **since shipped**: the camera scanner
+arrived in 1.1.0 and Bluetooth thermal printing for receipts + X/Z reports in
+1.3.0. The app requests only those two permissions, each on demand. Full
+status: `docs/REQUIREMENTS.md`. Details: `docs/MILESTONE-REPORTS.md` + `docs/SPEC-DEVIATION.md`.
 
 Full requirements: `/home/mars/.hermes/projects/03-nurlogic/nurledger/spec/nurledger-requirements-design.md`
 (prototype layout authority: `handoff/PROTOTYPE-REFERENCE.md`).
@@ -62,6 +76,9 @@ status, device checks) is in [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
 | Version | Date | What shipped |
 |---|---|---|
+| **1.3.0** | *prepared, not built* | Bluetooth thermal printing for receipts + X/Z reports on Android (Settings → Print & export → Bluetooth printer; system dialog unchanged when none is selected), shorter refund path (Sell header refund arrow + Shift "Refund a sale" card → recent-sales picker with receipt-number search), 4-screen first-run welcome, accent colours (Indigo/Blue/Violet/Sky), cashier own-PIN gate on refunds/price overrides/discounts, one-tap clock → sales history. **Build freeze until the iOS 1.1.0 review completes** |
+| **1.2.0** | 2026-11-19 | Cashier authentication & register lock: Store PIN with a one-time offline recovery code, SHA-256 hash-chained audit log, auto-lock after inactivity (any-PIN / own-PIN / Store-PIN unlock), staff management with PIN-rank rules, PIN-gated privileged actions. Android vc8 live on production; iOS build 11 uploaded |
+| **1.1.0** | 2026-11-17 | Tester feedback round: camera barcode scanning (Sell tab + product/carton barcode fields), ⚙ gear = global Settings, tabbed Insights, X/Z report print + share, report naming + full English/Bahasa Melayu/Filipino localization, email receipt, Light/Dark/System themes, refund restock placement, sync-banner spacing |
 | **1.0.0** | 2026-11-09 | First store release: fast checkout (barcode scan, cash with auto change, recorded card/QR/e-wallet), live stock with FIFO cost & margin, stocktakes, expiry radar, one-tap refunds with restock + return reasons, shifts with X-/Z-reports and cash variance, PIN-protected owner/manager/cashier roles, works with zero internet, optional BYO-Supabase cloud sync (invite codes, in-app account deletion, rejected-upload quarantine); English · Bahasa Melayu · Filipino. Known issue: opening-float numeric input (KNOW-1) — fix in 1.0.1 |
 
 ## Stack

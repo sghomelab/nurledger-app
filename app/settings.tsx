@@ -1,7 +1,7 @@
 import { centeredColumn } from '../src/lib/layout';
 import { useMemo, useEffect, useState } from 'react';
 import {
-  View, Text, TextInput, StyleSheet, ScrollView, Pressable, Alert, KeyboardAvoidingView, Platform, Switch,
+  View, Text, TextInput, StyleSheet, ScrollView, Pressable, Alert, KeyboardAvoidingView, Platform, Switch, Linking,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -67,6 +67,15 @@ const ACCENT_LABEL_KEYS: Record<AccentId, MsgKey> = {
   violet: 'settings.accentViolet',
   sky: 'settings.accentSky',
 };
+
+/**
+ * The user guide + FAQ. This is the WEB copy of `docs/USER-GUIDE.md`, served
+ * by the nurlogic.ai worker (`nurledger-guide.html` → `NURLEDGER_GUIDE_HTML`)
+ * — one source of truth, so the app never carries a second copy that could
+ * drift. Opens in the device browser; needs a connection (the register itself
+ * does not).
+ */
+const GUIDE_URL = 'https://nurlogic.ai/nurledger-guide';
 
 export default function SettingsScreen() {
   const { colors } = useTheme();
@@ -396,6 +405,15 @@ export default function SettingsScreen() {
     void setEmailReceipts(on);
   };
 
+  // ── User guide (issue: guide reachable from the app) ────────────────────
+  // The guide is the web copy of docs/USER-GUIDE.md, served by the
+  // nurlogic.ai worker — one source, no in-app copy to drift.
+  const openGuide = () => {
+    void Linking.openURL(GUIDE_URL).catch(() =>
+      Alert.alert(t('settings.guideFailed'), t('settings.guideFailedMsg')),
+    );
+  };
+
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={[styles.content, centeredColumn]} keyboardShouldPersistTaps="handled">
@@ -680,6 +698,19 @@ export default function SettingsScreen() {
             />
           </View>
           <Text style={styles.note}>{t('settings.receiptNote')}</Text>
+        </Card>
+
+        {/* Help — the guide + FAQ lives on the website (one source of truth) */}
+        <Card>
+          <SectionTitle>{t('settings.help')}</SectionTitle>
+          <Pressable style={styles.linkRow} onPress={openGuide}>
+            <Ionicons name="book-outline" size={20} color={colors.primary} />
+            <View style={styles.linkInfo}>
+              <Text style={styles.linkTitle}>{t('settings.userGuide')}</Text>
+              <Text style={styles.linkSub}>{t('settings.userGuideSub')}</Text>
+            </View>
+            <Ionicons name="open-outline" size={16} color={colors.slate400} />
+          </Pressable>
         </Card>
 
         <Card>
