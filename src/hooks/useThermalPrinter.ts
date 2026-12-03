@@ -18,7 +18,7 @@
 
 import { PermissionsAndroid, Platform } from 'react-native';
 import { renderEscPos } from '../lib/escpos';
-import { getBtPrinter } from '../repositories/uiSettingsRepository';
+import { getBtPrinter } from '../repositories/printerRepository';
 import type { ReceiptRow, ReceiptWidth } from '../lib/receipt';
 
 export interface PairedPrinter {

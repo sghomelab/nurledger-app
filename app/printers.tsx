@@ -16,7 +16,7 @@ import {
   getBtPrinter,
   setBtPrinter,
   type BtPrinter,
-} from '../src/repositories/uiSettingsRepository';
+} from '../src/repositories/printerRepository';
 import { useTheme } from '../src/theme/ThemeContext';
 import { fonts, radius, spacing, typography, type Palette } from '../src/theme/tokens';
 
