@@ -45,6 +45,50 @@ export function roleCanAct(role: UserRole, _action: GateAction): boolean {
   return role === 'owner' || role === 'manager';
 }
 
+// ── §6 personal-PIN gate (issue #33, design CASHIER-PIN-GATE) ────────────────
+
+/**
+ * Actions covered by the store switch `cashier_pin_on_gates` (design D2,
+ * Mas's O3 answer 2026-12-01: refund + price override + discounts).
+ * Everything else keeps the owner/manager-unlock rule unchanged.
+ */
+export const PERSONAL_PIN_ACTIONS: readonly GateAction[] = [
+  'refund',
+  'price_override',
+  'discount',
+];
+
+/**
+ * How a gated action must be unlocked for the ACTIVE user (design D3):
+ *  - `direct`   — role permits it (owner/manager always; they are exempt
+ *                 from the switch per O4).
+ *  - `unlock`   — legacy 1.2.0 path: ask for an owner/manager unlock PIN.
+ *  - `own_pin`  — switch ON + scope action + cashier WITH a PIN: the
+ *                 cashier must enter THEIR OWN PIN (owner/manager PINs
+ *                 rejected by construction — only their own hash matches).
+ *  - `blocked`  — switch ON + scope action + cashier WITHOUT a PIN:
+ *                 action refused, "ask an owner or manager" (O2).
+ */
+export type GateMode = 'direct' | 'unlock' | 'own_pin' | 'blocked';
+
+/**
+ * Pure decision table for the §6 gate (FR-500 + §6 hardening).
+ * `personalPinOn` is the store switch; `hasOwnPin` = active user's pinHash.
+ */
+export function gateDecision(
+  role: UserRole,
+  action: GateAction,
+  personalPinOn: boolean,
+  hasOwnPin: boolean,
+): GateMode {
+  if (role === 'owner' || role === 'manager') return 'direct';
+  // cashier
+  if (personalPinOn && PERSONAL_PIN_ACTIONS.includes(action)) {
+    return hasOwnPin ? 'own_pin' : 'blocked';
+  }
+  return 'unlock';
+}
+
 /** Numeric rank for "higher-privileged" unlock checks. */
 export function roleRank(role: UserRole): number {
   if (role === 'owner') return 2;

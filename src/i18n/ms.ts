@@ -146,6 +146,9 @@ const ms: Record<keyof EnDict, string> = {
   // ── PIN prompt ────────────────────────────────────────────────────────
   'pin.required': '{action} — PIN diperlukan',
   'pin.hint': 'Masukkan PIN pemilik/urus tadbir untuk meneruskan (min. {n} digit).',
+  'pin.hintOwn': 'Masukkan PIN anda sendiri untuk mengesahkan (min. {n} digit).',
+  'gate.blockedTitle': 'PIN anda sendiri diperlukan',
+  'gate.blockedMsg': 'Tindakan ini memerlukan PIN juruwang anda sendiri supaya ia boleh direkod sebagai milik anda. Minta pemilik atau pengurus — mereka boleh menetapkannya untuk anda dalam Tetapan, atau melakukan tindakan itu sendiri.',
   'pin.noPinSet': 'Tiada pemilik/urus tadbir yang menetapkan PIN lagi — tambahkan dalam Tetapan.',
   'pin.wrong': 'PIN salah — cuba lagi',
 
@@ -769,6 +772,8 @@ const ms: Record<keyof EnDict, string> = {
   'settings.security': 'Keselamatan',
   'settings.autoLock': 'Kunci automatik pendaftaran',
   'settings.autoLockNote': 'Mengkunci pendaftaran selepas tidak aktif. PIN diperlukan untuk sambung.',
+  'settings.cashierPinGate': 'PIN juruwang untuk bayaran balik, ubah harga & diskaun',
+  'settings.cashierPinGateNote': 'Bila hidup, juruwang mesti memasukkan PIN sendiri untuk mengesahkan tindakan ini — direkod sebagai pengesahan miliknya. Pemilik dan pengurus tidak pernah diminta.',
   'settings.autoLockNever': 'Tidak',
   'settings.autoLockMin': '{n} min',
   'settings.storePin': 'PIN Kedai',

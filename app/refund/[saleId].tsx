@@ -25,7 +25,7 @@ import {
   type RefundLineInput,
   type RefundReason,
 } from '../../src/lib/refund';
-import { roleCanAct } from '../../src/lib/roles';
+import { useGate } from '../../src/hooks/useGate';
 import { formatMoney } from '../../src/lib/money';
 import { NumberText } from '../../src/components/NumberText';
 import { Chip } from '../../src/components/Chip';
@@ -78,10 +78,11 @@ export default function RefundScreen() {
   const [masterRestock, setMasterRestock] = useState(true);
   const [reason, setReason] = useState<RefundReason | null>(null);
   const [pickerVisible, setPickerVisible] = useState(false);
-  const [gateVisible, setGateVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [activeUser, setActiveUser] = useState<AppUser | null>(null);
   const [users, setUsers] = useState<AppUser[] | null>(null);
+  /** §6 + FR-501: shared gate state machine (own-PIN when the switch is ON). */
+  const { gate, require: requireGate, onGateOk, onCancelGate } = useGate(activeUser);
 
   const load = useCallback(async () => {
     const c = saleId ? await getRefundContext(saleId) : null;
@@ -202,12 +203,9 @@ export default function RefundScreen() {
   };
 
   const requestRefund = () => {
-    // FR-501: refunds are gated for cashiers (owner/manager act directly).
-    if (activeUser && roleCanAct(activeUser.role, 'refund')) {
-      void doRefund();
-      return;
-    }
-    setGateVisible(true);
+    // FR-501 + §6: owner/manager act directly; cashier → own-PIN prompt
+    // (switch ON) or the legacy owner/manager unlock (switch OFF).
+    requireGate('refund', () => void doRefund());
   };
 
   if (loaded && !ctx) {
@@ -402,16 +400,14 @@ export default function RefundScreen() {
         />
       )}
 
-      {gateVisible && (
+      {gate && (
         <PinPrompt
           visible
-          action="refund"
+          action={gate.action}
           users={users ?? []}
-          onSuccess={() => {
-            setGateVisible(false);
-            void doRefund();
-          }}
-          onCancel={() => setGateVisible(false)}
+          ownPin={gate.ownPin}
+          onSuccess={onGateOk}
+          onCancel={onCancelGate}
         />
       )}
     </View>
