@@ -42,12 +42,24 @@ export default function TabLayout() {
           tabBarIcon: ({ color, size }) => <Ionicons name="cart" size={size} color={color as string} />,
           // Global settings entry point (issue #6): without it, Store settings
           // was reachable only via the Shift tab's "Change" button.
+          // Refund short path (issue #20, O1 = both entries): one tap from the
+          // register to the recent-sales picker. No gate here — the existing
+          // refund gate fires one screen later at /refund/[saleId] (D5).
           // Issue #16: the clock deep-links to transaction history (Insights →
           // History) — one tap from the register instead of hunting sub-tabs.
           // A nonce param forces the tab to re-select even when Insights is
           // already mounted with the same ?tab value.
           headerRight: () => (
             <View style={styles.headerBtns}>
+              <Pressable
+                onPress={() => router.push('/refund-picker')}
+                hitSlop={12}
+                style={styles.headerBtn}
+                accessibilityRole="button"
+                accessibilityLabel={t('refund.pickerTitle')}
+              >
+                <Ionicons name="arrow-undo-outline" size={22} color={colors.slate700} />
+              </Pressable>
               <Pressable
                 onPress={() =>
                   router.push({ pathname: '/insights', params: { tab: 'history', n: String(Date.now()) } })

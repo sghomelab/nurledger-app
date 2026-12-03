@@ -76,11 +76,11 @@ or **start empty** and add your own:
 
 | Tab | What it's for |
 |---|---|
-| **Sell** | The register: scan (camera, physical scanner, or typed) or search items, take payment, on-screen receipt with optional email. Gear icon at the top right opens Settings. |
+| **Sell** | The register: scan (camera, physical scanner, or typed) or search items, take payment, on-screen receipt with optional email. Refund arrow + gear icon at the top right (refunds, Settings). |
 | **Inventory** | Products, stock levels, stocktakes, label printing, suppliers, purchase orders, CSV import/export. |
 | **Expiry** | Your perishables, ranked by nearest expiry (FEFO). |
-| **Insights** | Tabbed analytics: **Overview**, **Financials**, **Products**, **History** — KPIs, P&L, top sellers, searchable sales history (where refunds start), CSV exports. |
-| **Shift** | Open/close the register with a cash float, cash in/out, Shift snapshot (X-report) and Shift Close (Z-report), both printable. |
+| **Insights** | Tabbed analytics: **Overview**, **Financials**, **Products**, **History** — KPIs, P&L, top sellers, searchable sales history, CSV exports. |
+| **Shift** | Open/close the register with a cash float, cash in/out, Shift snapshot (X-report) and Shift Close (Z-report), both printable. Refund a sale from here too. |
 
 A **shift must be open before selling.** When no shift is open the register is
 locked — tap the banner to open one (the Shift tab).
@@ -133,17 +133,26 @@ leave the device.
 
 ## Refunds
 
-Give a refund from **Insights → History tab → Sales history**:
+**The short way:** tap the **refund arrow** in the Sell tab header (or the
+**Refund a sale** button on the Shift tab) → pick the sale from the recent
+list (this shift's sales, or today's; search by receipt number) → you're on
+the sale → **Refund sale**.
 
-1. Find the sale (search by product, cashier or sale ID) and tap it.
-2. Tap **Refund** on the line you want back. You can refund:
+**The deep way (unchanged):** **Insights → History tab → Sales history** —
+find the sale (search by product, cashier or sale ID) and tap it.
+
+From the sale, either way:
+
+1. Tap **Refund sale**, then tap **Refund** on the line you want back. You can refund:
    - **part or all** of a line (you can never refund more than was sold),
    - each line **individually**,
    - with a **reason** (required — e.g. customer return, order mistake),
    - with **restock on or off per line** (on by default — the item goes back
      into your stock at the cost it was sold for).
-3. Cashiers are asked for the manager/owner PIN; owners/managers aren't.
-4. Done — the sale now shows as refunded (or "no refundable lines left" when it
+2. Cashiers are asked for their own PIN (or the manager/owner PIN when the
+   store switch is off — see [Roles](#roles-what-owners-and-cashiers-can-do));
+   owners/managers aren't asked.
+3. Done — the sale now shows as refunded (or "no refundable lines left" when it
    is fully refunded).
 
 What happens behind the scenes: the refund is recorded as an **append-only
@@ -281,8 +290,9 @@ applies to every tab below it. The tab is split into four sections:
 - **Products** — **Top sellers** by revenue share with velocity/ABC class, and
   a **Stockout forecast** (what runs out when, based on recent sales).
 - **History** — every sale in the period, searchable by product / cashier /
-  sale ID, with CSV export. This is also where **refunds** start: tap a sale,
-  then **Refund** on the line you want back.
+  sale ID, with CSV export. Refunds also start here: tap a sale, then
+  **Refund sale**. (The faster way is the refund arrow in the Sell tab
+  header — see [Refunds](#refunds).)
 
 ---
 

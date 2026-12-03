@@ -150,6 +150,7 @@ function MainStack() {
         <Stack.Screen name="settings" options={{ ...headerOptions, title: t('settings.title') }} />
         <Stack.Screen name="cloud-setup" options={{ ...headerOptions, title: t('cloudsetup.title') }} />
         <Stack.Screen name="sale/[id]" options={{ ...headerOptions, title: t('nav.sale') }} />
+        <Stack.Screen name="refund-picker" options={{ ...headerOptions, title: t('refund.pickerTitle') }} />
       </Stack>
       </AppFrame>
       <SecurityGate />

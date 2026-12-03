@@ -1,6 +1,13 @@
 # Refund Flow — Shorter Path (design, issue #20)
 
-**Status:** DRAFT — awaiting review (merge = design approved).
+**Status:** DESIGN APPROVED (PR #37 merged) — implemented (tsc 0 · jest 48/48
+· AVD-verified: both entries → picker → sale detail → refund completed with
+stock restored; receipt search + empty/no-match states; Insights History
+regression-checked; en/ms/fil render).
+**Open items:** O1 ✅ **Both** (Sell header icon + Shift tab card) — answered
+by Mas 2026-12-01. O2–O4 at documented defaults (current shift else today,
+cap 20 · via sale detail · 1.3.0) — pending explicit confirmation at the
+pre-build question sweep.
 **Target release:** 1.3.0 (1.2.1 is reserved for §6 PIN gate).
 **Related:** issue #20 (tester: "Improvement on user flow"), first half already
 shipped — `/sale/[id]` has an explicit **Refund sale** button (commit
@@ -66,7 +73,7 @@ Tapping Refund opens a lightweight picker screen (`/refund-picker`):
 
 | # | Decision | Choice | Rationale |
 |---|----------|--------|-----------|
-| D1 | Entry point | Sell tab header icon (beside ⚙) → picker | Register-centric; one tap from anywhere in the app's main tab; tester suggested Shift/Sell, Sell is where the cashier is |
+| D1 | Entry point | **Sell tab header icon (beside ⚙) + Shift tab card** (Mas O1: "Both", 2026-12-01) → picker | Register-centric; both places the tester named; one tap from the register or the shift screen |
 | D2 | Picker data | Recent sales (scope O2), newest first, receipt-number search | Reuses `useInsights.salesHistory` shape; no new query surface beyond a small repository helper if shift-scoping needs it |
 | D3 | Tap target | Picker row → `/sale/[id]` (existing) → Refund | Full basket visible before money moves; zero new refund logic |
 | D4 | Existing path | Kept unchanged | Tester asked for *an* easier path, not removal |
@@ -76,8 +83,8 @@ Tapping Refund opens a lightweight picker screen (`/refund-picker`):
 
 ## 4. Open items (need Mas's call before build GO)
 
-- **O1 — Entry placement:** Sell header icon (default) · Shift tab card ·
-  both? *Default: Sell header only.*
+- **O1 — Entry placement: ✅ ANSWERED (Mas, 2026-12-01): Both** — Sell tab
+  header icon **and** a Shift tab card entry.
 - **O2 — Picker scope:** current shift's sales, else today (default) · today
   always · last 7 days? *Default: current shift, else today, cap 20.*
 - **O3 — Tap target:** picker → sale detail → refund (default, one extra tap
