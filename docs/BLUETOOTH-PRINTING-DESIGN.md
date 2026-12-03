@@ -5,10 +5,16 @@ spike BUILD SUCCESSFUL on RN 0.88 / New Arch · tsc 0 · jest 666/666 ·
 AVD: picker + lazy permission + D4 system-dialog default on receipts and
 X/Z verified; real-SPP print needs Carol's JP-58H + a physical phone — the
 AVD cannot pair SPP devices).
-**Open items:** O1 ✅ Goojprt JP-58H/58K · O2 ✅ default (receipts + X/Z;
-labels later; M2 only if needed) · O3 ✅ default (Android-first, iOS
-documented) · O4 ✅ default (1.3.0) — O2–O4 at documented defaults, pending
-explicit confirmation at the pre-build question sweep (2026-12-02).
+**Open items:** **ALL ANSWERED — Mas, 2026-12-03 (pre-build sweep).**
+O1 ✅ **Goojprt JP-58H/58K** (2026-12-01) ·
+O2 ✅ **receipts + X/Z only; labels later; no M2 unless needed** ·
+O3 ✅ **Android-only, iOS limitation documented — NO BLE research spike** ·
+O4 ✅ **slot 1.3.0**.
+O2–O4 re-verified against the code on 2026-12-03 (`printRowsThermal` is called
+from exactly two places — `app/(tabs)/index.tsx` receipts and
+`app/(tabs)/shift.tsx` X/Z; labels still go through the system dialog;
+`expo-bluetooth-thermal-printer` declares `platforms: ["android"]` and iOS
+carries no Bluetooth permission). No open items remain.
 **Target release:** 1.3.0 (1.2.1 is reserved for §6 PIN gate).
 **Related:** issues #36 (BT printer) and #25 (print button "not working" —
 same root cause: the system dialog cannot see a Bluetooth-only printer).
@@ -104,25 +110,25 @@ acceptable.)
 | D6 | Dependencies | One native module (TBD by spike) + no JS deps otherwise | Policy: peer-dep check vs RN 0.88 / React 19.3, config-plugin/prebuild autolinking verified, New Arch compile proven **before** the implementation PR |
 | D7 | Languages | en + ms + fil | App convention |
 
-## 4. Open items (need Mas's call before build GO)
+## 4. Open items — CLOSED (all answered by Mas, 2026-12-03)
 
 - **O1 — Printer model: ✅ ANSWERED (2026-12-01, Mas on PR #38):** Goojprt
   JP-58H/58K Bluetooth+USB. Confirmed ESC/POS + Classic SPP → generic M1
   plan applies, lead library candidate `expo-bluetooth-thermal-printer`
   (see M1). No further input needed on O1.
-- **O2 — Scope: ✅ default confirmed for implementation (2026-12-02):**
-  receipts + X/Z reports; labels later; M2 (WiFi) only if needed. Pending
-  Mas's explicit confirmation at the pre-build sweep.
-- **O3 — iOS limitation:** ship Android-only raw BT with the iOS limitation
-  documented (default) · wait for a cross-platform solution? *Default: yes,
-  Android-first.* Elaborated 2026-12-01 (Mas asked for specifics → user
-  guide FAQ entry added) — see §6 iOS specifics below; the open call is
-  whether to spend an M2 research spike on a **BLE transport** for iOS,
-  conditional on Carol's JP-58H exposing a BLE mode (verify by connecting
-  it with the official GOOJPRT iOS app).
-- **O4 — Release slot: ✅ default confirmed for implementation
-  (2026-12-02):** 1.3.0, alongside onboarding and the refund-path work.
-  Pending Mas's explicit confirmation at the pre-build sweep.
+- **O2 — Scope: ✅ ANSWERED (Mas, 2026-12-03): receipts + X/Z reports only;
+  labels later; M2 (WiFi) only if needed.** Verified 2026-12-03 —
+  `printRowsThermal` has exactly two call sites (receipts, X/Z); price labels
+  still render HTML through the system dialog / PDF share.
+- **O3 — iOS limitation: ✅ ANSWERED (Mas, 2026-12-03): ship Android-only raw
+  Bluetooth with the iOS limitation documented, and do NOT spend an M2
+  research spike on a BLE transport for iOS.** The conditional BLE probe
+  (connect Carol's JP-58H with the official GOOJPRT iOS app) is dropped —
+  revisit only if iOS thermal printing becomes a real requirement. The iOS
+  story stays: system dialog / AirPrint + Share → PDF, with the reason stated
+  in `printers.iosBody` and the user-guide FAQ.
+- **O4 — Release slot: ✅ ANSWERED (Mas, 2026-12-03): 1.3.0**, alongside
+  onboarding and the refund-path work. Shipped as PR #42.
 
 ## 5. Release plan
 

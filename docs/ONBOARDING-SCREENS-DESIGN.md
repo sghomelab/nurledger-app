@@ -4,10 +4,15 @@
 · AVD-verified: fresh install → 4 screens → Get started → choice screen →
 app; never re-shows on relaunch; re-shows after Reset all data; en/ms/fil +
 tablet landscape render).
-**Open items:** O1 ✅ **4 screens** (adds the safety teaser) — answered by
-Mas 2026-12-01. O2 ✅ default (no "Watch intro again" in 1.3.0) · O3 ✅
-default (all three languages) · O4 ✅ default (re-show after factory reset) —
-pending explicit confirmation at the pre-build question sweep.
+**Open items:** **ALL ANSWERED — Mas, 2026-12-03 (pre-build sweep).**
+O1 ✅ **4 screens** (adds the safety teaser, 2026-12-01) ·
+O2 ✅ **no "Watch intro again" in 1.3.0** · O3 ✅ **all three languages** ·
+O4 ✅ **re-show after factory reset**.
+O2–O4 re-verified against the code on 2026-12-03 (no replay entry exists
+anywhere in `src`/`app`; the 10 `onb.*` keys are present in en, ms and fil;
+`resetAllData` deletes every table row — including `settings.seeded_v1` — so
+the first-run gate re-evaluates and the carousel returns). No open items
+remain.
 **Target release:** 1.3.0 (1.2.1 is reserved for the §6 PIN-gate decision on #26).
 
 ## 1. What and why
@@ -64,18 +69,22 @@ fresh install / factory reset
 | D6 | Layout | Full-screen, centered column, max-width ~480, min 44pt tap targets; verified in phone portrait **and** tablet landscape (the POS's primary form factor). | The app is tablet-first. |
 | D7 | Copy tone | Plain-language, owner-facing (no "POS"/"outbox" jargon); mirrors the user guide's voice. | Consistency with docs the tester already reads. |
 
-## 4. Open items (need Mas's call before build GO)
+## 4. Open items — CLOSED (all answered by Mas, 2026-12-03)
 
 - **O1 — Screen count: ✅ ANSWERED (Mas, 2026-12-01): 4 screens** — the
   drafted 3 + the cashier-PIN / register-lock safety teaser.
-- **O2 — Re-watch from Settings:** add "Watch intro again" (would need a small
-  settings flag + re-entering the gate)? *Default: no in 1.3.0.*
-- **O3 — Languages:** all three (en/ms/fil) now, or en-only with the rest as a
-  follow-up? *Default: all three (D5).*
-- **O4 — Factory reset re-show:** the carousel re-appears after
-  Settings → Reset all data (part of the gate). Acceptable, or should a reset
-  skip straight to the choice screen? *Default: re-show (consistent with today's
-  gate).*
+- **O2 — Re-watch from Settings: ✅ ANSWERED (Mas, 2026-12-03): NO "Watch
+  intro again" in 1.3.0.** Verified 2026-12-03 — no replay/re-watch entry
+  exists anywhere in `src` or `app`, so no settings flag was needed. If it is
+  wanted later it is a separate small feature (flag + re-entering the gate).
+- **O3 — Languages: ✅ ANSWERED (Mas, 2026-12-03): all three (en, ms, fil).**
+  Verified 2026-12-03 — all 10 `onb.*` keys (4 titles + 4 bodies + Next +
+  Get started) exist in `en.ts`, `ms.ts` and `fil.ts` with no gaps.
+- **O4 — Factory reset re-show: ✅ ANSWERED (Mas, 2026-12-03): the carousel
+  re-appears after Settings → Reset all data.** Verified 2026-12-03 —
+  `resetAllData` deletes every row except `schema_meta`, which wipes
+  `settings.seeded_v1`; the gate re-evaluates and the carousel returns,
+  consistent with the choice screen (D1).
 
 ## 5. Release plan
 

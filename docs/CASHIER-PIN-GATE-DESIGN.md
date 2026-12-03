@@ -113,7 +113,7 @@ Manager role exists for shops that want a second keyholder; for every gate in
 1.2.x, manager and owner are treated the same except the rows marked
 "owner PIN only" / "—".
 
-## 5. Open items (need Mas's call before build GO)
+## 5. Open items — CLOSED (all answered by Mas, 2026-12-01)
 
 - **O1 — Default: ✅ ANSWERED (Mas, 2026-12-01): ON** — new installs and
   existing stores start with the switch ON.

@@ -4,10 +4,13 @@
 · AVD-verified: both entries → picker → sale detail → refund completed with
 stock restored; receipt search + empty/no-match states; Insights History
 regression-checked; en/ms/fil render).
-**Open items:** O1 ✅ **Both** (Sell header icon + Shift tab card) — answered
-by Mas 2026-12-01. O2–O4 at documented defaults (current shift else today,
-cap 20 · via sale detail · 1.3.0) — pending explicit confirmation at the
-pre-build question sweep.
+**Open items:** **ALL ANSWERED — Mas, 2026-12-03 (pre-build sweep).**
+O1 ✅ **Both** (Sell header icon + Shift tab card, 2026-12-01) ·
+O2 ✅ **current shift's sales, else today, cap 20** ·
+O3 ✅ **picker → sale detail → refund** · O4 ✅ **slot 1.3.0**.
+O2–O4 re-verified against the code on 2026-12-03 (`getRecentSalesForRefund`
+`limit = 20` + shift/today scope; picker pushes `/sale/${id}`; 1.3.0 section
+in `RELEASE-NOTES.md`). No open items remain.
 **Target release:** 1.3.0 (1.2.1 is reserved for §6 PIN gate).
 **Related:** issue #20 (tester: "Improvement on user flow"), first half already
 shipped — `/sale/[id]` has an explicit **Refund sale** button (commit
@@ -81,17 +84,20 @@ Tapping Refund opens a lightweight picker screen (`/refund-picker`):
 | D6 | Dependencies | None (expo-router + existing repos) | Self-contained; removable by deleting the header button + picker screen |
 | D7 | Languages | en + ms + fil for all new strings | App convention (compiler-enforced key parity) |
 
-## 4. Open items (need Mas's call before build GO)
+## 4. Open items — CLOSED (all answered by Mas, 2026-12-03)
 
 - **O1 — Entry placement: ✅ ANSWERED (Mas, 2026-12-01): Both** — Sell tab
   header icon **and** a Shift tab card entry.
-- **O2 — Picker scope:** current shift's sales, else today (default) · today
-  always · last 7 days? *Default: current shift, else today, cap 20.*
-- **O3 — Tap target:** picker → sale detail → refund (default, one extra tap
-  but full context) · picker → straight into `/refund/[saleId]`? *Default:
-  via sale detail.*
-- **O4 — Release slot:** 1.3.0 alongside onboarding (default) · fold into
-  1.2.1 with §6? *Default: 1.3.0.*
+- **O2 — Picker scope: ✅ ANSWERED (Mas, 2026-12-03): current shift's sales,
+  else today, cap 20.** Implemented as written: `getRecentSalesForRefund`
+  (`limit = 20`, `s.shift_id = ?` when a shift is open, else
+  `s.created_at >= startOfToday()`).
+- **O3 — Tap target: ✅ ANSWERED (Mas, 2026-12-03): picker → sale detail →
+  refund** (the extra tap buys full-basket context before money moves, D3).
+  Implemented: the picker pushes `/sale/${s.id}`, never `/refund/…` directly.
+- **O4 — Release slot: ✅ ANSWERED (Mas, 2026-12-03): 1.3.0** (alongside
+  onboarding + Bluetooth). Shipped as PR #40; documented in the 1.3.0 section
+  of `RELEASE-NOTES.md`.
 
 ## 5. Release plan
 

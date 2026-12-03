@@ -1,8 +1,9 @@
 # TODO / Roadmap
 
 _Last updated: 2026-12-03 — **1.2.0 live on Android (vc8); iOS store
-state needs reconciliation; 1.3.0 prepared on `main` (`b8440e8`), not
-built.** Store states and per-release detail are tracked in
+state needs reconciliation; 1.3.0 prepared on `main`, not built
+(second-round review fixes + the pre-build question sweep closed
+2026-12-03).** Store states and per-release detail are tracked in
 `RELEASE-NOTES.md`; this file is what to do next._
 
 ## Next release — 1.3.0 (prepared, awaiting GO)
@@ -21,6 +22,16 @@ built.** Store states and per-release detail are tracked in
       **1.1.0 `WAITING_FOR_REVIEW`** (submitted 22 Nov) with a **1.2.0
       build** attached; withdraw it in the ASC UI, then submit 1.3.0
       (build 13). Bank account + Paid Apps Agreement still pending.
+- [x] **Pre-build question sweep CLEARED (Mas, 2026-12-03)** — every
+      design-doc open item is now an explicit answer, not a documented
+      default: refund path O2 current shift/today cap 20 · O3 via sale
+      detail · O4 1.3.0; Bluetooth O2 receipts + X/Z only (labels later) ·
+      O3 Android-only, **no BLE research spike** · O4 1.3.0; onboarding O2
+      no "Watch intro again" · O3 all three languages · O4 re-show after
+      factory reset. PIN gate O1–O4 were answered 2026-12-01. Each was
+      re-verified against the code the same day (see the three design
+      docs' §"Open items — CLOSED"). **Nothing left to answer before a
+      build except quota + the GO.**
 - [ ] Ship only on Mas's build GO (one hypothesis per build; quota
       check on the expo.dev dashboard first).
 
