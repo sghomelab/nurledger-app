@@ -1,7 +1,14 @@
 # Bluetooth Thermal Printing (design, issue #36)
 
-**Status:** DRAFT — O1 answered (printer model provided by Mas on PR #38,
-2026-12-01); awaiting O2–O4 + merge (merge = design approved).
+**Status:** DESIGN APPROVED (PR #38 merged) — **implemented** (D6 compile
+spike BUILD SUCCESSFUL on RN 0.88 / New Arch · tsc 0 · jest 666/666 ·
+AVD: picker + lazy permission + D4 system-dialog default on receipts and
+X/Z verified; real-SPP print needs Carol's JP-58H + a physical phone — the
+AVD cannot pair SPP devices).
+**Open items:** O1 ✅ Goojprt JP-58H/58K · O2 ✅ default (receipts + X/Z;
+labels later; M2 only if needed) · O3 ✅ default (Android-first, iOS
+documented) · O4 ✅ default (1.3.0) — O2–O4 at documented defaults, pending
+explicit confirmation at the pre-build question sweep (2026-12-02).
 **Target release:** 1.3.0 (1.2.1 is reserved for §6 PIN gate).
 **Related:** issues #36 (BT printer) and #25 (print button "not working" —
 same root cause: the system dialog cannot see a Bluetooth-only printer).
@@ -103,9 +110,9 @@ acceptable.)
   JP-58H/58K Bluetooth+USB. Confirmed ESC/POS + Classic SPP → generic M1
   plan applies, lead library candidate `expo-bluetooth-thermal-printer`
   (see M1). No further input needed on O1.
-- **O2 — Scope:** receipts + X/Z reports (default) · labels too? · M2 (WiFi)
-  in the same release or later? *Default: receipts + X/Z; labels later; M2
-  only if needed.*
+- **O2 — Scope: ✅ default confirmed for implementation (2026-12-02):**
+  receipts + X/Z reports; labels later; M2 (WiFi) only if needed. Pending
+  Mas's explicit confirmation at the pre-build sweep.
 - **O3 — iOS limitation:** ship Android-only raw BT with the iOS limitation
   documented (default) · wait for a cross-platform solution? *Default: yes,
   Android-first.* Elaborated 2026-12-01 (Mas asked for specifics → user
@@ -113,8 +120,9 @@ acceptable.)
   whether to spend an M2 research spike on a **BLE transport** for iOS,
   conditional on Carol's JP-58H exposing a BLE mode (verify by connecting
   it with the official GOOJPRT iOS app).
-- **O4 — Release slot:** 1.3.0 (default) — alongside onboarding and the
-  refund-path work? *Default: 1.3.0.*
+- **O4 — Release slot: ✅ default confirmed for implementation
+  (2026-12-02):** 1.3.0, alongside onboarding and the refund-path work.
+  Pending Mas's explicit confirmation at the pre-build sweep.
 
 ## 5. Release plan
 

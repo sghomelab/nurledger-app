@@ -138,3 +138,124 @@ describe('buildReportHtml (localized labels, issue #18 follow-up)', () => {
     expect(html).toContain('>Refunds<');
   });
 });
+
+// ── buildReportRows (issue #36 — Bluetooth thermal path) ────────────────────
+// The rows builder mirrors buildReportHtml line-for-line (CR-09: the paper
+// and the PDF must never drift). These tests pin that parity: every label
+// and money value in the HTML appears in the rows, and X-vs-Z differences
+// match.
+
+import { buildReportRows } from '../lib/reportHtml';
+import type { ReceiptRow } from '../lib/receipt';
+
+function rowsToText(rows: ReceiptRow[]): string {
+  return rows
+    .map((r) => r.center ?? [r.left, r.right].filter(Boolean).join('=') ?? '')
+    .join('\n');
+}
+
+describe('buildReportRows parity with buildReportHtml (issue #36)', () => {
+  const z = zReport({
+    cashMoves: [{ id: 'm1', type: 'in', reason: 'Petty cash', amountMinor: 500, createdAt: T0 }],
+    notes: 'Counted with Jun',
+    audit: { ok: true, checked: 42, firstBadSeq: null },
+  });
+  const zOpts = { outletName: 'Test Grocer', hint: 'Closes the shift' };
+  const html = buildReportHtml(z, 'SGD', zOpts);
+  const text = rowsToText(buildReportRows(z, 'SGD', zOpts));
+
+  it('Z: every label in the HTML appears in the rows', () => {
+    for (const label of [
+      'Test Grocer',
+      'Shift Close — Z-Report',
+      'Closes the shift',
+      'Jun',
+      'Sales by payment method',
+      'Cash',
+      'QR / scan-pay',
+      'Total sales',
+      'Refunds',
+      'Cash drawer',
+      'Opening float',
+      'Cash sales',
+      'Petty cash',
+      'Expected cash',
+      'Counted cash',
+      'Variance',
+      'Audit log',
+    ]) {
+      expect(text).toContain(label);
+      expect(html).toContain(label);
+    }
+  });
+
+  it('Z: money values match between HTML and rows', () => {
+    // Same source as the original HTML test: formatMoney(25_500)=total etc.
+    for (const amount of [
+      formatMoney(25_500, 'SGD'), // total sales (200.00 + 55.00)
+      formatMoney(10_000, 'SGD'), // opening float
+      formatMoney(20_000, 'SGD'), // cash sales
+      formatMoney(30_000, 'SGD'), // counted cash
+      formatMoney(500, 'SGD'), // petty cash move
+    ]) {
+      expect(html).toContain(amount);
+      expect(text).toContain(amount);
+    }
+  });
+
+  it('Z: audit + notes rows exist only in Z', () => {
+    const x = xReport();
+    const xText = rowsToText(buildReportRows(x, 'SGD', {}));
+    expect(text).toContain('Audit log');
+    expect(xText).not.toContain('Audit log');
+    expect(xText).not.toContain('Counted cash');
+    expect(text).toContain('Counted with Jun');
+  });
+
+  it('X: cash-in/out and expected-cash-now mirror the HTML', () => {
+    const x = buildXReport(
+      'sh-1',
+      'Jun',
+      T0,
+      SALES,
+      { floatMinor: 10_000, cashSaleMinor: 20_000, cashInMinor: 700, cashOutMinor: 300, cashRefundMinor: 0 },
+      T1,
+    );
+    const xHtml = buildReportHtml(x, 'SGD', {});
+    const xRows = rowsToText(buildReportRows(x, 'SGD', {}));
+    for (const line of [
+      'Cash in',
+      'Cash out',
+      'Expected cash now',
+      formatMoney(700, 'SGD'),
+      formatMoney(300, 'SGD'),
+    ]) {
+      expect(xHtml).toContain(line);
+      expect(xRows).toContain(line);
+    }
+    expect(xRows).not.toContain('Refunds');
+  });
+
+  it('rows carry rule/bold/indent markers for the renderer', () => {
+    const rows = buildReportRows(z, 'SGD', zOpts);
+    expect(rows.some((r) => r.rule)).toBe(true);
+    expect(rows.some((r) => r.bold)).toBe(true);
+    // cash-move rows are indented
+    expect(rows.some((r) => r.indent && r.left?.includes('Petty cash'))).toBe(true);
+    // center rows: outlet + title
+    expect(rows.some((r) => r.center === 'Test Grocer')).toBe(true);
+    expect(rows.some((r) => r.center === 'Shift Close — Z-Report' && r.bold)).toBe(true);
+  });
+
+  it('localized labels flow into rows exactly as into the HTML', () => {
+    const labels: NonNullable<Parameters<typeof buildReportHtml>[2]>['labels'] = {
+      variance: 'Selisih',
+      cashDrawer: 'Laci tunai',
+    };
+    const withLabels = buildReportRows(z, 'SGD', { labels });
+    const text = rowsToText(withLabels);
+    expect(text).toContain('Selisih');
+    expect(text).toContain('Laci tunai');
+    expect(buildReportHtml(z, 'SGD', { labels })).toContain('Selisih');
+  });
+});

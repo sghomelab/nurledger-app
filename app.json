@@ -24,7 +24,12 @@
       },
       "package": "com.nurlogic.nurledger",
       "allowBackup": false,
-      "versionCode": 8
+      "versionCode": 8,
+      "permissions": [
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.BLUETOOTH_CONNECT"
+      ]
     },
     "web": {
       "bundler": "metro",

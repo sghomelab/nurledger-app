@@ -22,7 +22,9 @@ import { getDeviceId, type Shift } from '../../src/repositories/shiftRepository'
 import { appendSecurityEvent } from '../../src/repositories/securityRepository';
 import { taxEngineLabel } from '../../src/lib/currency';
 import { formatMoney } from '../../src/lib/money';
-import { buildReportHtml, type ReportHtmlLabels } from '../../src/lib/reportHtml';
+import { buildReportHtml, buildReportRows, type ReportHtmlLabels } from '../../src/lib/reportHtml';
+import { printRowsThermal } from '../../src/hooks/useThermalPrinter';
+import { getReceiptWidth } from '../../src/repositories/saleRepository';
 import { addUserRankNeeded, changePinRankNeeded, roleCanAct, switchRankNeeded, type GateAction } from '../../src/lib/roles';
 import { isValidPin } from '../../src/lib/pin';
 import type { AppUser } from '../../src/types';
@@ -215,18 +217,30 @@ export default function ShiftTab() {
 
   /** Report export (issues #13/#14/#2): AirPrint via the system print dialog,
    *  or a saved PDF handed to the share sheet. The HTML is the pure
-   *  `buildReportHtml` rendering of the same report the sheet shows. */
+   *  `buildReportHtml` rendering of the same report the sheet shows.
+   *  Issue #36: a selected Bluetooth thermal printer gets the SAME report as
+   *  raw ESC/POS rows (`buildReportRows` — the paper mirrors the PDF); no
+   *  selection (or iOS) keeps this dialog (D4). */
   const doPrintReport = useCallback(
     async (r: ZReport | XReport) => {
       setReportBusy(true);
       try {
-        const html = buildReportHtml(r, currency, {
+        const opts = {
           outletName: outlet?.name ?? null,
           title: t(r.kind === 'Z' ? 'report.zTitle' : 'report.xTitle'),
           hint: t(r.kind === 'Z' ? 'report.zHint' : 'report.xHint'),
           labels: reportLabels,
-        });
-        await Print.printAsync({ html });
+        };
+        const thermal = await printRowsThermal(
+          buildReportRows(r, currency, opts),
+          await getReceiptWidth(),
+        );
+        if (thermal.outcome === 'failed') {
+          Alert.alert(t('report.prepareFailed'), thermal.error);
+          return;
+        }
+        if (thermal.outcome === 'sent') return;
+        await Print.printAsync({ html: buildReportHtml(r, currency, opts) });
       } catch (e) {
         Alert.alert(t('report.prepareFailed'), errMsg(e));
       } finally {
