@@ -23,6 +23,7 @@
  */
 
 import { WIDTH_COLS, type ReceiptRow, type ReceiptWidth } from './receipt';
+import { code39Modules, upcaModules, type Symbology } from './label';
 
 // ── Command bytes ────────────────────────────────────────────────────────────
 
@@ -36,6 +37,50 @@ const FEED_LINES = 3; // trailing feed so the last row clears the tear bar
 
 const align = (n: 0 | 1 | 2): number[] => [ESC, 0x61, n];
 const bold = (on: boolean): number[] => [ESC, 0x45, on ? 1 : 0];
+
+// ── Barcodes (issue #45 — price labels straight to the thermal printer) ─────
+//
+// `GS h` height in dots, `GS w` module width, `GS k m n d1..dn` prints the
+// symbol with the printer's OWN geometry (function B — length-specified, so
+// no NUL terminator). The printer draws the bars, which is what makes the
+// result scannable: our own module maths is only used to pick a `GS w` that
+// fits the line.
+
+/** 8 dots/mm × 12 dots per character column → 384 dots (58 mm), 576 (80 mm). */
+const DOTS_PER_COL = 12;
+/** Label barcodes are taller than the default 42 dots — easier to scan. */
+const BARCODE_HEIGHT_DOTS = 64;
+const BARCODE_MIN_W = 1;
+const BARCODE_MAX_W = 6;
+/** `GS k` symbology bytes: 65 = UPC-A, 69 = CODE39. */
+const K_UPCA = 65;
+const K_CODE39 = 69;
+
+const barcodeHeight = (n: number): number[] => [GS, 0x68, n];
+const barcodeWidth = (n: number): number[] => [GS, 0x77, n];
+/** `GS H n` human-readable interpretation — 2 = printed under the bars. */
+const barcodeHri = (n: number): number[] => [GS, 0x48, n];
+const barcodeCmd = (m: number, data: number[]): number[] => [GS, 0x6b, m, data.length, ...data];
+
+/** Module count of a symbol — what `GS w` has to fit into the line. */
+export function barcodeModuleCount(code: string, symbology: Symbology): number {
+  return symbology === 'upca' ? upcaModules(code).length : code39Modules(code).length;
+}
+
+/**
+ * Widest `GS w` that still fits the line, clamped to the ESC/POS range.
+ *
+ * UPC-A is a fixed 95 modules → width 4 on 58 mm (380 of 384 dots). Code 39
+ * grows with the content: a short SKU gets width 2–3, a long one falls to 1.
+ * We deliberately allow **1** rather than clipping — Epson documents 2–6, but
+ * a barcode that runs off the right edge can never be scanned, whereas a thin
+ * one still can. Long SKUs scan best at the 80 mm width setting.
+ */
+export function barcodeModuleWidth(modules: number, cols: number): number {
+  const dots = cols * DOTS_PER_COL;
+  const w = Math.floor(dots / Math.max(1, modules));
+  return Math.min(BARCODE_MAX_W, Math.max(BARCODE_MIN_W, w));
+}
 
 // ── Text folding + CP437 encoding ────────────────────────────────────────────
 
@@ -134,6 +179,31 @@ export function renderEscPos(rows: ReceiptRow[], width: ReceiptWidth): number[] 
         isBold = false;
       }
       out.push(...align(0), ...encodeEscPosText(ruleText), LF);
+      continue;
+    }
+
+    // Price labels (issue #45): the barcode is drawn by the printer itself.
+    // Centered, own height/module width, then defaults restored so the rows
+    // that follow (receipts, reports) render exactly as before.
+    if (r.barcode) {
+      if (isBold) {
+        out.push(...bold(false));
+        isBold = false;
+      }
+      const { code, symbology } = r.barcode;
+      const data = [...code.toUpperCase()].map((ch) => ch.charCodeAt(0));
+      try {
+        const modules = barcodeModuleCount(code, symbology);
+        const w = barcodeModuleWidth(modules, cols);
+        const k = symbology === 'upca' ? K_UPCA : K_CODE39;
+        out.push(...align(1), ...barcodeHeight(BARCODE_HEIGHT_DOTS), ...barcodeWidth(w));
+        out.push(...barcodeHri(2), ...barcodeCmd(k, data), LF);
+        out.push(...barcodeHri(0), ...barcodeHeight(42), ...barcodeWidth(2), ...align(0));
+      } catch {
+        // Content does not match the symbology (or is empty) — never crash a
+        // print: show the code as text so the label is still usable.
+        out.push(...align(1), ...encodeEscPosText(code), LF, ...align(0));
+      }
       continue;
     }
 

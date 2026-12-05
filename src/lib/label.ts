@@ -19,7 +19,13 @@
  * no external resources — safe for the kiosk's offline print path
  * (58mm thermal roll strip, or an A4 sheet grid), shared via expo-sharing
  * like the CSV reports.
+ *
+ * Issue #45 adds the OTHER output: `buildLabelRows` turns the same
+ * `LabelItem[]` into `ReceiptRow[]` so a selected Bluetooth printer can take
+ * the labels directly as ESC/POS. One source of label content, two renderers.
  */
+
+import { WIDTH_COLS, type ReceiptRow, type ReceiptWidth } from './receipt';
 
 export type Symbology = 'upca' | 'code39';
 export type LabelLayout = 'roll58' | 'sheetA4';
@@ -291,4 +297,35 @@ export function buildLabelHtml(items: LabelItem[], layout: LabelLayout): string 
     `<style>${LABEL_CSS}${layout === 'roll58' ? ROLL_CSS : SHEET_CSS}</style>` +
     `</head><body>${body}</body></html>`
   );
+}
+
+/**
+ * Price labels as `ReceiptRow[]` — the thermal counterpart of `buildLabelHtml`
+ * (issue #45), so a selected Bluetooth printer takes the labels directly as
+ * ESC/POS instead of the share sheet.
+ *
+ * One label = name, price, native barcode, then a dashed rule so a roll can be
+ * torn apart. `count` is honoured exactly as the HTML builder honours it.
+ *
+ * The human-readable digits under the bars come from the printer's own `GS H`
+ * setting (see escpos.ts), so they are deliberately NOT repeated as a text row
+ * — otherwise the code would print twice.
+ */
+export function buildLabelRows(items: LabelItem[], width: ReceiptWidth): ReceiptRow[] {
+  const cols = WIDTH_COLS[width];
+  const clip = (s: string): string => (s.length <= cols ? s : `${s.slice(0, Math.max(0, cols - 1))}…`);
+  const rows: ReceiptRow[] = [];
+  for (const item of items) {
+    const code = item.code.trim().toUpperCase();
+    // Callers pre-filter with symbologyFor(), but never trust that here: an
+    // unprintable code still becomes a readable text row rather than a crash.
+    const sym = symbologyFor(code);
+    for (let i = 0; i < Math.max(1, item.count ?? 1); i++) {
+      rows.push({ center: clip(item.name) });
+      rows.push({ center: clip(item.priceText), bold: true });
+      rows.push(sym ? { barcode: { code, symbology: sym } } : { center: clip(code) });
+      rows.push({ rule: true });
+    }
+  }
+  return rows;
 }

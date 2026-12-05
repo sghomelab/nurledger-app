@@ -65,6 +65,14 @@ export interface ReceiptRow {
   bold?: boolean;
   /** Indented continuation (tax categories, notes). */
   indent?: boolean;
+  /**
+   * Native ESC/POS barcode (price labels, issue #45) — printed by the
+   * printer's own geometry instead of as text. Requires `symbology` to match
+   * what `symbologyFor()` returned for `code` (12 digits → upca, Code 39
+   * charset → code39); the renderer falls back to plain text if the content
+   * cannot be encoded.
+   */
+  barcode?: { code: string; symbology: 'upca' | 'code39' };
 }
 
 function truncate(s: string, n: number): string {

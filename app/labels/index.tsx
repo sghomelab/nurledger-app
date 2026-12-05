@@ -1,14 +1,23 @@
 import { useT } from '../../src/hooks/useT';
 import { useTopInset } from '../../src/hooks/useTopInset';
 import { centeredColumn } from '../../src/lib/layout';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { useCategories, useOutlet, useProducts } from '../../src/hooks/useAppData';
-import { buildLabelHtml, symbologyFor, type LabelItem, type LabelLayout } from '../../src/lib/label';
+import { printRowsThermal } from '../../src/hooks/useThermalPrinter';
+import { getBtPrinter, type BtPrinter } from '../../src/repositories/printerRepository';
+import { getReceiptWidth } from '../../src/repositories/saleRepository';
+import {
+  buildLabelHtml,
+  buildLabelRows,
+  symbologyFor,
+  type LabelItem,
+  type LabelLayout,
+} from '../../src/lib/label';
 import { formatMoney } from '../../src/lib/money';
 import { fonts, radius, spacing, type Palette } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/ThemeContext';
@@ -23,6 +32,8 @@ type ShareState =
   | { status: 'idle' }
   | { status: 'busy' }
   | { status: 'done'; path: string; count: number; skipped: number }
+  /** Issue #45 — labels went straight to the selected Bluetooth printer. */
+  | { status: 'printed'; count: number; skipped: number; printer: string }
   | { status: 'error'; message: string };
 
 const MIN_COPIES = 1;
@@ -47,6 +58,19 @@ export default function LabelsScreen() {
   const { categories } = useCategories();
 
   const currency = outlet?.currency ?? 'SGD';
+
+  // Issue #45: a printer selected in Settings → Print & export → Bluetooth
+  // printer takes the labels directly; no selection keeps the share sheet.
+  const [printer, setPrinter] = useState<BtPrinter | null>(null);
+  useEffect(() => {
+    let live = true;
+    void getBtPrinter().then((p) => {
+      if (live) setPrinter(p);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
 
   const singleId = params.product ?? null;
   const [scope, setScope] = useState<Scope>(singleId ? { kind: 'product', id: singleId } : { kind: 'all' });
@@ -80,6 +104,22 @@ export default function LabelsScreen() {
         code: p.barcode ?? p.sku,
         count: copies,
       }));
+
+      // Issue #45 — same contract as receipts and X/Z: a selected printer
+      // takes the output as raw ESC/POS, otherwise the share sheet. Read the
+      // selection fresh so a change made in Settings is picked up immediately.
+      const target = printer ?? (await getBtPrinter());
+      if (target) {
+        const width = await getReceiptWidth();
+        const res = await printRowsThermal(buildLabelRows(items, width), width);
+        if (res.outcome === 'sent') {
+          setState({ status: 'printed', count: totalLabels, skipped, printer: target.name });
+          return;
+        }
+        if (res.outcome === 'failed') throw new Error(res.error);
+        // 'not-configured' → fall through to the share path
+      }
+
       const html = buildLabelHtml(items, layout);
 
       const dir = new Directory(Paths.join(Paths.document.uri, 'exports'));
@@ -180,6 +220,9 @@ export default function LabelsScreen() {
               <Text style={styles.muted}>
                 {layout === 'roll58' ? t('labels.thermalRollHint') : t('labels.a4Hint')}
               </Text>
+              {printer && (
+                <Text style={styles.muted}>{t('labels.thermalActive', { name: printer.name })}</Text>
+              )}
             </View>
 
             <View style={styles.summary}>
@@ -198,9 +241,19 @@ export default function LabelsScreen() {
             >
               <Ionicons name="print-outline" size={18} color={colors.white} />
               <Text style={styles.ctaText}>
-                {state.status === 'busy' ? t('labels.generating') : t('labels.generateShare')}
+                {state.status === 'busy'
+                  ? t('labels.generating')
+                  : printer
+                    ? t('labels.printThermal')
+                    : t('labels.generateShare')}
               </Text>
             </Pressable>
+
+            {state.status === 'printed' && (
+              <Text style={styles.done}>
+                {t('labels.printedThermal', { n: state.count, name: state.printer })}
+              </Text>
+            )}
 
             {state.status === 'done' && (
               <Text style={styles.done}>

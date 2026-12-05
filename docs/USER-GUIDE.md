@@ -57,6 +57,10 @@ Upgrading from an earlier version? This is what changed:
   [Roles](#roles-what-owners-and-cashiers-can-do).
 - **One-tap history.** The **clock icon** in the Sell header jumps straight to
   **Insights → History**.
+- **Price labels to the thermal printer.** With a printer selected, **Inventory
+  → Label printing** sends the labels straight to it as a roll strip instead of
+  the share sheet — the button reads **Print labels**. The barcodes are drawn by
+  the printer itself, so they stay scannable.
 
 ---
 
@@ -247,13 +251,18 @@ For products without scannable barcodes (or to reprint):
    **copies per product** (default 5).
 3. Pick the paper: **58 mm roll** (one label per 58×40 mm cut) or **A4 sheet**
    (labels in a 3-column grid for scissors).
-4. **Generate & Share** — NurLedger creates a print-ready HTML file and opens
-   the share sheet. Open it in any browser on any phone/computer and print on
-   any printer — no special hardware needed.
+4. **Print** — with a Bluetooth thermal printer selected in **Settings →
+   Print & export → Bluetooth printer**, the labels go straight to it as a
+   roll strip and the button reads **Print labels**. With no printer selected
+   the button reads **Generate & Share**: NurLedger creates a print-ready
+   HTML file and opens the share sheet. Open it in any browser on any
+   phone/computer and print on any printer — no special hardware needed.
 
 Every label carries a **real, scannable barcode** (UPC-A where the code is
 12-digit, otherwise Code 39 — items with no barcode get a Code 39 of their SKU,
-so you can sell them by scanning from day one).
+so you can sell them by scanning from day one). On the thermal printer the
+**printer draws the bars itself**, which is what keeps them scannable; a long
+SKU scans more reliably at the **80 mm** receipt-width setting.
 
 ### Suppliers
 **Inventory → Suppliers.** Keep your vendor list: name, **lead time** (days),
@@ -782,6 +791,11 @@ the **Print** button on receipts and the **Print** button on X/Z reports send to
 the printer directly — the system dialog is skipped. Tap **Use dialog** in the
 same screen to go back to the normal print dialog at any time. If no printer is
 selected, the Print button behaves exactly as before.
+
+**Price labels go there too** (new in 1.3.0): with a printer selected,
+**Inventory → Label printing** shows **Print labels** instead of *Generate &
+Share* and sends them as a roll strip. The paper layout picker below only
+applies to the shared file — the printer path is always a continuous strip.
 
 **Set the paper width to match the printer.** Most mini thermal printers —
 including the Goojprt JP-58H/58K — are **58 mm** (32 characters per line). The

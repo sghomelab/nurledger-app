@@ -6,10 +6,10 @@ FR → file/test mapping lives in `FR-COVERAGE.md`.
 
 ---
 
-## 1.3.0 — printing, refunds, onboarding & accents (prepared 2026-12-03; **not built yet**)
+## 1.3.0 — printing, refunds, onboarding & accents (prepared 2026-12-03, extended 2026-12-05; **not built yet**)
 
-> Status (2026-12-03): **release candidate on `main`, no build queued.**
-> Gates at this commit: `npx tsc --noEmit` 0 · `npx jest` **694/694**
+> Status (2026-12-05): **release candidate on `main`, no build queued.**
+> Gates at this commit: `npx tsc --noEmit` 0 · `npx jest` **704/704**
 > (Node 22) · `npx expo prebuild --clean` OK · expo SDK 58.0.22 · **no schema
 > migrations** and **no new permissions beyond Bluetooth**. Version bump in
 > `app.json`: **1.3.0 / iOS buildNumber 12 / Android versionCode 9** (EAS
@@ -50,11 +50,17 @@ FR → file/test mapping lives in `FR-COVERAGE.md`.
 **What's in 1.3.0** — all four requested features, AVD-verified:
 
 - **Bluetooth thermal printing (#36, PR #42)** — ESC/POS renderer
-  (`src/lib/escpos.ts`: CP437, align/bold/cut/feed) + SPP transport
-  (`useThermalPrinter`) + **Settings → Print & export → Bluetooth printer**
-  picker. Receipts and X/Z reports print directly when a printer is selected;
-  with none selected everything falls back to the system print dialog, so
-  existing users see zero change. Android-first (iOS has no SPP/MFi path —
+  (`src/lib/escpos.ts`: CP437, align/bold/cut/feed, native `GS k` barcodes) +
+  SPP transport (`useThermalPrinter`) + **Settings → Print & export →
+  Bluetooth printer** picker. Receipts, X/Z reports **and price labels** print
+  directly when a printer is selected; with none selected everything falls back
+  to the system print dialog / share sheet, so existing users see zero change.
+  **Price labels (#45, added 2026-12-05)** — `buildLabelRows` turns the same
+  `LabelItem[]` into rows so the printer draws UPC-A / Code 39 itself (`GS h`
+  64 · `GS w` fitted to the line · `GS H` digits under the bars), which is what
+  keeps them scannable; the button switches from *Generate & Share* to
+  *Print labels*, and an unreachable printer fails loudly instead of silently
+  sharing a file. Android-first (iOS has no SPP/MFi path —
   documented in the FAQ). New Android permissions: `BLUETOOTH`,
   `BLUETOOTH_ADMIN`, `BLUETOOTH_CONNECT` (runtime prompt, no location/scan).
 - **Cashier personal-PIN gate (#33, PR #39)** — store switch (Settings →

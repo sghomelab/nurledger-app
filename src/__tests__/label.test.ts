@@ -16,6 +16,7 @@ import {
   moduleRuns,
   barcodeSvg,
   buildLabelHtml,
+  buildLabelRows,
   CODE39_CHARS,
   type LabelItem,
 } from '../lib/label';
@@ -186,5 +187,55 @@ describe('buildLabelHtml', () => {
   it('contains one barcode SVG per label', () => {
     const html = buildLabelHtml(items, 'roll58');
     expect((html.match(/<svg/g) ?? []).length).toBe(3);
+  });
+});
+
+/**
+ * The thermal counterpart (issue #45): the same LabelItem[] as rows, so a
+ * selected Bluetooth printer gets the labels without going near the share
+ * sheet. Kept structurally parallel to buildLabelHtml on purpose.
+ */
+describe('buildLabelRows (issue #45)', () => {
+  const item = (over: Partial<LabelItem> = {}): LabelItem => ({
+    name: 'Rice 5kg',
+    priceText: 'SGD 6.50',
+    code: '012345678905',
+    count: 1,
+    ...over,
+  });
+
+  it('emits name, price, barcode and a tear rule per label', () => {
+    const rows = buildLabelRows([item()], '58mm');
+    expect(rows).toHaveLength(4);
+    expect(rows[0]).toEqual({ center: 'Rice 5kg' });
+    expect(rows[1]).toEqual({ center: 'SGD 6.50', bold: true });
+    expect(rows[2]).toEqual({ barcode: { code: '012345678905', symbology: 'upca' } });
+    expect(rows[3]).toEqual({ rule: true });
+  });
+
+  it('honours count exactly like the HTML builder', () => {
+    const html = buildLabelHtml([item({ count: 3 })], 'roll58');
+    expect((html.match(/<svg/g) ?? []).length).toBe(3);
+    expect(buildLabelRows([item({ count: 3 })], '58mm')).toHaveLength(12);
+    expect(buildLabelRows([item({ count: 3 })], '58mm').filter((r) => r.barcode)).toHaveLength(3);
+  });
+
+  it('selects Code 39 for a SKU and uppercases it', () => {
+    const rows = buildLabelRows([item({ code: 'rice-5kg' })], '58mm');
+    expect(rows[2]).toEqual({ barcode: { code: 'RICE-5KG', symbology: 'code39' } });
+  });
+
+  it('clips a name that would otherwise wrap the printer line', () => {
+    const rows = buildLabelRows([item({ name: 'x'.repeat(60) })], '58mm');
+    const name = rows[0]!.center as string;
+    expect(name).toHaveLength(32); // 58 mm = 32 columns
+    expect(name.endsWith('…')).toBe(true);
+    expect(rows[1]!.center).toBe('SGD 6.50'); // the price is untouched
+  });
+
+  it('falls back to a text row for an unprintable code instead of throwing', () => {
+    const rows = buildLabelRows([item({ code: 'café!' })], '58mm');
+    expect(rows[2]!.barcode).toBeUndefined();
+    expect(rows[2]!.center).toBe('CAFÉ!');
   });
 });

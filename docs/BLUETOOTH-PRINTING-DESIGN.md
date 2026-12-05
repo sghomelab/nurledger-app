@@ -1,23 +1,26 @@
 # Bluetooth Thermal Printing (design, issue #36)
 
 **Status:** DESIGN APPROVED (PR #38 merged) — **implemented** (D6 compile
-spike BUILD SUCCESSFUL on RN 0.88 / New Arch · tsc 0 · jest 694/694 ·
-AVD: picker + lazy permission + D4 system-dialog default on receipts and
-X/Z verified). **Real-SPP print: DEFERRED TO PRODUCTION (Mas, 2026-12-03)**
+spike BUILD SUCCESSFUL on RN 0.88 / New Arch · tsc 0 · jest 704/704 ·
+AVD: picker + lazy permission + D4 system-dialog default on receipts, X/Z
+and price labels verified). **Real-SPP print: DEFERRED TO PRODUCTION (Mas, 2026-12-03)**
 — the AVD cannot pair SPP devices, so the physical-printer hop is verified
 by real users after release instead of by a pre-release build or phone
 session (see the verification plan below; the renderer itself is unit-tested
 in `escpos.test.ts`).
 **Open items:** **ALL ANSWERED — Mas, 2026-12-03 (pre-build sweep).**
 O1 ✅ **Goojprt JP-58H/58K** (2026-12-01) ·
-O2 ✅ **receipts + X/Z only; labels later; no M2 unless needed** ·
+O2 ✅ **receipts + X/Z (2026-12-03) + price labels (#45, 2026-12-05); no M2 unless needed** ·
 O3 ✅ **Android-only, iOS limitation documented — NO BLE research spike** ·
 O4 ✅ **slot 1.3.0**.
 O2–O4 re-verified against the code on 2026-12-03 (`printRowsThermal` is called
 from exactly two places — `app/(tabs)/index.tsx` receipts and
-`app/(tabs)/shift.tsx` X/Z; labels still go through the system dialog;
-`expo-bluetooth-thermal-printer` declares `platforms: ["android"]` and iOS
-carries no Bluetooth permission). No open items remain.
+`app/(tabs)/shift.tsx` X/Z; `expo-bluetooth-thermal-printer` declares
+`platforms: ["android"]` and iOS carries no Bluetooth permission). **Extended
+2026-12-05 (Mas: "Fixed #45 and release it in this build too")** — a third
+call site, `app/labels/index.tsx`, sends price labels to the printer as a roll
+strip; with no printer selected they still go through the share sheet. No open
+items remain.
 **Target release:** 1.3.0 (1.2.1 is reserved for §6 PIN gate).
 **Related:** issues #36 (BT printer) and #25 (print button "not working" —
 same root cause: the system dialog cannot see a Bluetooth-only printer).
@@ -119,10 +122,11 @@ acceptable.)
   JP-58H/58K Bluetooth+USB. Confirmed ESC/POS + Classic SPP → generic M1
   plan applies, lead library candidate `expo-bluetooth-thermal-printer`
   (see M1). No further input needed on O1.
-- **O2 — Scope: ✅ ANSWERED (Mas, 2026-12-03): receipts + X/Z reports only;
-  labels later; M2 (WiFi) only if needed.** Verified 2026-12-03 —
-  `printRowsThermal` has exactly two call sites (receipts, X/Z); price labels
-  still render HTML through the system dialog / PDF share.
+- **O2 — Scope: ✅ ANSWERED (Mas, 2026-12-03): receipts + X/Z reports;
+  M2 (WiFi) only if needed. Labels: ✅ added by Mas on 2026-12-05 ("Fixed #45
+  and release it in this build too").** `printRowsThermal` now has three call
+  sites — receipts, X/Z and `app/labels/index.tsx`; with no printer selected
+  the labels still render HTML through the share sheet exactly as before.
 - **O3 — iOS limitation: ✅ ANSWERED (Mas, 2026-12-03): ship Android-only raw
   Bluetooth with the iOS limitation documented, and do NOT spend an M2
   research spike on a BLE transport for iOS.** The conditional BLE probe

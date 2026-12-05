@@ -35,7 +35,8 @@ state needs reconciliation; 1.3.0 prepared on `main`, not built
 - [x] **Pre-build question sweep CLEARED (Mas, 2026-12-03)** — every
       design-doc open item is now an explicit answer, not a documented
       default: refund path O2 current shift/today cap 20 · O3 via sale
-      detail · O4 1.3.0; Bluetooth O2 receipts + X/Z only (labels later) ·
+      detail · O4 1.3.0; Bluetooth O2 receipts + X/Z (+ price labels, #45, added
+      2026-12-05) ·
       O3 Android-only, **no BLE research spike** · O4 1.3.0; onboarding O2
       no "Watch intro again" · O3 all three languages · O4 re-show after
       factory reset. PIN gate O1–O4 were answered 2026-12-01. Each was
