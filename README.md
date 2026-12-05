@@ -61,8 +61,8 @@ M3→M6 deferrals (DEV-005) all landed in M6: stocktake UI, label printing, marg
 ever built), e-invoicing (FR-605), transfers UI (FR-315) and loyalty (NFR-9).
 Camera scan (FR-100) and physical ESC/POS print (FR-109/FR-604 tail) were
 deferred at 1.0.0 and have **since shipped**: the camera scanner arrived in
-1.1.0, and Bluetooth thermal printing for receipts + X/Z reports **and price
-labels** in 1.3.0 (labels were tracked separately as #45 and are now in). The app requests only those two permissions, each on demand. Full
+1.1.0; Bluetooth thermal printing for receipts, X/Z reports **and price
+labels** in 1.3.0 (the label half was tracked separately as #45). The app requests only those two permissions, each on demand. Full
 status: `docs/REQUIREMENTS.md`. Details: `docs/MILESTONE-REPORTS.md` + `docs/SPEC-DEVIATION.md`.
 
 Full requirements: `/home/mars/.hermes/projects/03-nurlogic/nurledger/spec/nurledger-requirements-design.md`
