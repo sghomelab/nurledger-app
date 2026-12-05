@@ -6,46 +6,49 @@ FR → file/test mapping lives in `FR-COVERAGE.md`.
 
 ---
 
-## 1.3.0 — printing, refunds, onboarding & accents (prepared 2026-12-03, extended 2026-12-05; **not built yet**)
+## 1.3.0 — printing, refunds, onboarding & accents (**built and submitted 2026-12-05**)
 
-> Status (2026-12-05): **release candidate on `main`, no build queued.**
-> Gates at this commit: `npx tsc --noEmit` 0 · `npx jest` **704/704**
+> Status (2026-12-05): **BUILT AND SUBMITTED TO BOTH STORES** — Mas's explicit
+> build GO in this exchange, quota confirmed by Mas.
+> **Same commit for both platforms: `e82bd50`.**
+>
+> | | Build | Artifact verified | Store |
+> |---|---|---|---|
+> | **Android** | EAS `cb3e6442` | AAB **1.3.0 / versionCode 10** | Play **production** track — API: `release 1.3.0 · versionCodes=['10'] · status=completed` |
+> | **iOS** | EAS `cae60ce5` | IPA `Info.plist` **CFBundleShortVersionString 1.3.0 / CFBundleVersion 13** | build 13 `VALID` → attached to version **1.3.0** → **`WAITING_FOR_REVIEW`** |
+>
+> Gates at queue time: `npx tsc --noEmit` **0** · `npx jest` **704/704**
 > (Node 22) · `npx expo prebuild --clean` OK · expo SDK 58.0.22 · **no schema
-> migrations** and **no new permissions beyond Bluetooth**. Version bump in
-> `app.json`: **1.3.0 / iOS buildNumber 12 / Android versionCode 9** (EAS
-> auto-bumps — verify the actual numbers from the IPA `Info.plist` / AAB
-> manifest, then sync `app.json`).
+> migrations** · **no new permissions beyond Bluetooth**.
+> `app.json` auto-increment drift (**12 → 13**, **9 → 10**) committed after the
+> build, per the Apple version-train rule.
 >
-> **Blocked on:** (a) an explicit build GO in the current exchange + a quota
-> check on the expo.dev dashboard; (b) the iOS store-state reconciliation below.
-> **(c) RESOLVED (Mas, 2026-12-03): the real-printer E2E is deferred to the
-> production release** — no build and no physical-phone session is spent on it
-> now; real users test Bluetooth printing after 1.1.0 ships. **Also 2026-12-03:
-> BUILD FREEZE — no EAS build of any kind until the iOS 1.1.0 review completes.**
+> **The stuck iOS submission was withdrawn first (Mas, 2026-12-05).** It had sat
+> `WAITING_FOR_REVIEW` for 13 days after Apple's *"you will need to submit a new
+> build for review"*; the review submission was cancelled
+> (`WAITING_FOR_REVIEW → CANCELING → COMPLETE`) and the version record was
+> **renamed `1.1.0` → `1.3.0`** — which preserved all **7 screenshots**,
+> description, keywords, support/marketing URLs and age rating. **No listing
+> asset was re-uploaded.**
 >
-> ⚠️ **Bluetooth printing is NOT in the binary currently in review.** The
-> attached build **11** is the **1.2.0** binary; Bluetooth (issue #36) ships in
-> **1.3.0 / build 12**, which has not been built. So "test Bluetooth on the
-> production release" happens at the **1.3.0** submission, after the freeze
-> lifts — not when 1.1.0 is approved.
+> The 2026-12-03 BUILD FREEZE is **lifted** by this GO. Still outstanding for
+> iOS: Apple's review decision, and the bank account / Paid Apps Agreement if
+> Apple raises them at approval time.
 
-**Store state (verified via API 2026-12-03):**
+**Store state (verified via API 2026-12-05):**
 
-- **Android:** 1.2.0 / vc8 **live on production** (`status=completed`).
-- **iOS:** **never approved.** The only version record is **1.1.0
-  `WAITING_FOR_REVIEW`**, with **build 11 (a 1.2.0 binary)** attached and
-  `VALID`. Review submission `80d76d18…` is `WAITING_FOR_REVIEW` and holds
-  that version; a second submission `5cf8dfea…` is an **empty draft**
-  (`READY_FOR_REVIEW`, zero items) — harmless, ignore or delete it in the UI.
-  There is **no 1.2.0 and no 1.3.0 version record**. No bank/agreement banner
-  is outstanding (confirmed by Mas in the ASC UI, 2026-12-03).
-- **Decision (Mas, 2026-12-03): do NOT withdraw 1.1.0 — let the review
-  finish, then release it.** Consequence accepted: the store entry will read
-  **1.1.0** while the binary inside is the 1.2.0 build, and 1.3.0 follows as
-  the next version. **No `eas submit` for iOS until then.**
-- **Decision (Mas, 2026-12-03): BUILD FREEZE — no EAS build of any kind
-  until the 1.1.0 review completes.** The quota check + explicit build GO are
-  still required afterwards; they simply cannot be acted on yet.
+- **Android:** **1.3.0 / versionCode 10 submitted to the production track**
+  — Play API returns `release 1.3.0 · versionCodes=['10'] · status=completed`.
+  The previous **1.2.0 / vc8** stays the live release until Play finishes its
+  review of 1.3.0.
+- **iOS:** version **1.3.0 → `WAITING_FOR_REVIEW`** with **build 13** attached
+  (`VALID`), **7 screenshots in 3 sets** intact; review submission `5cf8dfea`
+  submitted **2026-12-05 11:11 UTC**. The old `80d76d18` submission is
+  `COMPLETE` (withdrawn). The app has **still never been approved**, so this
+  is its first release on iOS.
+- **Superseded (2026-12-03):** the earlier "do not withdraw 1.1.0" and
+  "BUILD FREEZE" decisions — both replaced by Mas's 2026-12-05 instruction to
+  cancel the stuck submission and ship 1.3.0.
 
 **What's in 1.3.0** — all four requested features, AVD-verified:
 

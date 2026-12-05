@@ -6,7 +6,7 @@ state needs reconciliation; 1.3.0 prepared on `main`, not built
 2026-12-03).** Store states and per-release detail are tracked in
 `RELEASE-NOTES.md`; this file is what to do next._
 
-## Next release — 1.3.0 (prepared, awaiting GO)
+## Next release — 1.3.0 (**built & submitted 2026-12-05**)
 
 - [x] **KNOW-1 fixed** — the opening-float field no longer starts as
       "0.00" with the cursor at index 0: `initialMoneyText(0)` returns
@@ -43,8 +43,19 @@ state needs reconciliation; 1.3.0 prepared on `main`, not built
       re-verified against the code the same day (see the three design
       docs' §"Open items — CLOSED"). **Nothing left to answer before a
       build except quota + the GO.**
-- [ ] Ship only on Mas's build GO (one hypothesis per build; quota
-      check on the expo.dev dashboard first).
+- [x] **BUILT AND SUBMITTED (2026-12-05)** — Mas's explicit GO + quota
+      confirmed. **Same commit both platforms: `e82bd50`.**
+      - Android EAS `cb3e6442` → AAB **1.3.0 / vc10** → Play **production**
+        track, API `status=completed`.
+      - iOS EAS `cae60ce5` → IPA **1.3.0 / build 13** (verified from
+        `Info.plist`) → uploaded, build `VALID`, attached to the **1.3.0**
+        version record → **`WAITING_FOR_REVIEW`**.
+      - The stuck 1.1.0 submission was **withdrawn** and its record **renamed
+        to 1.3.0**, preserving all 7 screenshots + metadata.
+      - `app.json` drift committed (buildNumber **13**, versionCode **10**).
+- [ ] **Wait for Apple's review decision** (and Play's review of 1.3.0).
+      If Apple raises the bank account / Paid Apps Agreement at approval,
+      that is a console action for Mas.
 
 ## Open release gates — before widening beyond internal testers (§8)
 
